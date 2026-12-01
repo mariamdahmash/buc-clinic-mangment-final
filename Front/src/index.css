@@ -1602,6 +1602,11 @@ button:disabled {
   color: #21875d;
   border-color: #d6eddf;
 }
+.super-icon-action.edit {
+  background: #eef4fd;
+  color: #2c6bc1;
+  border-color: #dde8f7;
+}
 .super-icon-action:disabled {
   opacity: 0.55;
   cursor: wait;

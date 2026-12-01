@@ -4,6 +4,7 @@ const controller = require('./clinic.controller');
 const { protect, authorize } = require('../../../middlewares/auth.middleware');
 router.get('/clinics', protect, authorize('superadmin'), controller.getAllClinics);
 router.post('/clinics', protect, authorize('superadmin'), express.json({ limit: '512kb' }), controller.createClinic);
+router.patch('/clinics/:id', protect, authorize('superadmin'), controller.updateClinic);
 router.patch('/clinics/:id/status', protect, authorize('superadmin'), controller.setStatus);
 router.get('/clinic/me', protect, authorize('clinicadmin'), controller.getMyClinic);
 router.patch('/clinic/me/logo', protect, authorize('clinicadmin'), express.json({ limit: '512kb' }), controller.setMyLogo);

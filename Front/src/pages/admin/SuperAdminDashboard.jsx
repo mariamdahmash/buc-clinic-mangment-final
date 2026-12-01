@@ -12,6 +12,7 @@ import {
   ExternalLink,
   ImagePlus,
   MapPin,
+  Pencil,
   Phone,
   Plus,
   Power,
@@ -22,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import AdminShell from "../../components/admin/AdminShell";
-import { createClinic, getClinics } from "../../api/adminApi";
+import { createClinic, getClinics, updateClinic } from "../../api/adminApi";
 import { apiRequest } from "../../api/http";
 import { useAuth } from "../../context/AuthContext";
 
@@ -53,6 +54,8 @@ export default function SuperAdminDashboard() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [form, setForm] = useState(emptyForm);
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState({ name: "", phoneNumbers: "", adminName: "" });
 
   const load = async () => {
     setLoading(true);
@@ -72,6 +75,7 @@ export default function SuperAdminDashboard() {
   }, []);
 
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const updateEdit = (key, value) => setEditForm((prev) => ({ ...prev, [key]: value }));
   const selectClinicLogo = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -157,6 +161,42 @@ export default function SuperAdminDashboard() {
     }
   };
 
+  const openEdit = (clinic) => {
+    setError("");
+    setNotice("");
+    setEditTarget(clinic);
+    setEditForm({
+      name: clinic.name || "",
+      phoneNumbers: Array.isArray(clinic.phoneNumbers) ? clinic.phoneNumbers.join("، ") : "",
+      adminName: clinic.adminName || "",
+    });
+  };
+
+  const submitEdit = async (event) => {
+    event.preventDefault();
+    if (!editTarget) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await updateClinic(token, editTarget._id, {
+        name: editForm.name.trim(),
+        phoneNumbers: editForm.phoneNumbers
+          .split(/[,,،]/)
+          .map((phone) => phone.trim())
+          .filter(Boolean),
+        adminName: editForm.adminName.trim(),
+      });
+      setEditTarget(null);
+      setNotice("تم حفظ تعديلات العيادة بنجاح.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const toggleClinicStatus = async (clinic) => {
     setSaving(true);
     setError("");
@@ -215,7 +255,7 @@ export default function SuperAdminDashboard() {
         </section>
 
         {notice && <div className="form-success" role="status">{notice}</div>}
-        {error && !modal && <div className="form-error" role="alert">{error}</div>}
+        {error && !modal && !editTarget && <div className="form-error" role="alert">{error}</div>}
 
         <div className="super-admin-content-grid">
           <section className="super-clinics-panel">
@@ -354,6 +394,16 @@ export default function SuperAdminDashboard() {
                                 <ExternalLink size={17} />
                               </a>
                               <button
+                                className="super-icon-action edit"
+                                type="button"
+                                disabled={saving}
+                                onClick={() => openEdit(clinic)}
+                                aria-label={`تعديل ${clinic.name}`}
+                                title="تعديل العيادة"
+                              >
+                                <Pencil size={17} />
+                              </button>
+                              <button
                                 className={`super-icon-action ${clinic.isActive === false ? "activate" : "deactivate"}`}
                                 type="button"
                                 disabled={saving}
@@ -482,6 +532,42 @@ export default function SuperAdminDashboard() {
                 <button type="button" className="secondary-button" onClick={() => setModal(false)} disabled={saving}>إلغاء</button>
                 <button className="primary-button" disabled={saving}>
                   {saving ? "جارٍ الإنشاء..." : "إنشاء العيادة"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editTarget && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !saving) setEditTarget(null);
+          }}
+        >
+          <div className="admin-modal" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="edit-clinic-title">
+            <div className="modal-heading">
+              <div>
+                <span className="eyebrow">EDIT CLINIC</span>
+                <h2 id="edit-clinic-title">تعديل بيانات العيادة</h2>
+                <p>تعديل اسم العيادة وأرقام التواصل واسم مدير العيادة.</p>
+              </div>
+              <button className="icon-button" type="button" onClick={() => setEditTarget(null)} disabled={saving} aria-label="إغلاق">
+                <X />
+              </button>
+            </div>
+            <form className="admin-form modal-form" onSubmit={submitEdit}>
+              <div className="form-grid">
+                <Field label="اسم العيادة" value={editForm.name} onChange={(value) => updateEdit("name", value)} required />
+                <Field label="أرقام الهاتف" value={editForm.phoneNumbers} onChange={(value) => updateEdit("phoneNumbers", value)} placeholder="افصل بين الأرقام بفاصلة" />
+                <Field label="اسم المدير" value={editForm.adminName} onChange={(value) => updateEdit("adminName", value)} required />
+              </div>
+              {error && <div className="form-error" role="alert">{error}</div>}
+              <div className="modal-actions">
+                <button type="button" className="secondary-button" onClick={() => setEditTarget(null)} disabled={saving}>إلغاء</button>
+                <button className="primary-button" disabled={saving}>
+                  {saving ? "جارٍ الحفظ..." : "حفظ التعديلات"}
                 </button>
               </div>
             </form>
