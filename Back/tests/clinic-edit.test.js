@@ -1,0 +1,55 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+process.env.JWT_SECRET = 'test-only-secret-'.repeat(4);
+process.env.MONGOMS_DOWNLOAD_DIR = path.resolve(__dirname, '../.cache/mongodb');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const request = require('supertest');
+const M = require('../config/models');
+const app = require('../src/app');
+let db, clinic, adminToken, superToken;
+const auth = t => ({ Authorization: 'Bearer ' + t });
+const patch = (url, body, token) => request(app).patch('/api/v1' + url).set(auth(token)).send(body);
+before(async () => {
+  fs.mkdirSync(path.resolve(__dirname, '../.cache'), { recursive: true });
+  const dbPath = fs.mkdtempSync(path.resolve(__dirname, '../.cache/test-db-'));
+  db = await MongoMemoryReplSet.create({ replSet: { count: 1 }, instanceOpts: [{ launchTimeout: 60000, dbPath }] });
+  await mongoose.connect(db.getUri());
+  await Promise.all(Object.values(M).map(m => m.init()));
+  clinic = await M.Clinic.create({ name: 'Old name', slug: 'old-name', address: 'Cairo', phoneNumbers: ['01000000000'] });
+  const admin = await M.User.create({ name: 'Old admin', email: 'oa@example.com', nationalId: '11111111111111', password: 'unused-hash', role: 'clinicadmin', clinicId: clinic.id });
+  const root = await M.User.create({ name: 'root', email: 'root@example.com', nationalId: '22222222222222', password: 'unused-hash', role: 'superadmin' });
+  adminToken = jwt.sign({ id: admin.id }, process.env.JWT_SECRET);
+  superToken = jwt.sign({ id: root.id }, process.env.JWT_SECRET);
+});
+after(async () => { await mongoose.disconnect(); await db?.stop(); });
+test('super admin edits clinic name, phones and admin name; slug and address stay', async () => {
+  const res = await patch('/clinics/' + clinic.id, { name: 'New name', phoneNumbers: ['01111111111', '0222222222'], adminName: 'New admin' }, superToken);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.name, 'New name');
+  assert.deepEqual(res.body.data.phoneNumbers, ['01111111111', '0222222222']);
+  assert.equal(res.body.data.adminName, 'New admin');
+  assert.equal(res.body.data.slug, 'old-name');
+  assert.equal((await M.User.findOne({ clinicId: clinic.id })).name, 'New admin');
+  const list = await request(app).get('/api/v1/clinics').set(auth(superToken));
+  assert.equal(list.body.data[0].adminName, 'New admin');
+});
+test('partial edit changes only the sent field', async () => {
+  const res = await patch('/clinics/' + clinic.id, { name: 'Only name' }, superToken);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.name, 'Only name');
+  assert.deepEqual(res.body.data.phoneNumbers, ['01111111111', '0222222222']);
+  assert.equal(res.body.data.adminName, 'New admin');
+});
+test('rejects empty body, unknown fields, bad phone, bad id, and non super admins', async () => {
+  assert.equal((await patch('/clinics/' + clinic.id, {}, superToken)).status, 400);
+  assert.equal((await patch('/clinics/' + clinic.id, { slug: 'hacked' }, superToken)).status, 400);
+  assert.equal((await patch('/clinics/' + clinic.id, { phoneNumbers: ['abc'] }, superToken)).status, 400);
+  assert.equal((await patch('/clinics/not-an-id', { name: 'x' }, superToken)).status, 400);
+  assert.equal((await patch('/clinics/' + new mongoose.Types.ObjectId(), { name: 'x' }, superToken)).status, 404);
+  assert.equal((await patch('/clinics/' + clinic.id, { name: 'x' }, adminToken)).status, 403);
+  assert.equal((await request(app).patch('/api/v1/clinics/' + clinic.id).send({ name: 'x' })).status, 401);
+});

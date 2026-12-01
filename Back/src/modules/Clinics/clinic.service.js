@@ -42,7 +42,12 @@ async function createClinicWithAdmin({ adminData, ...data }) {
   }
 }
 
-const getAllClinics = () => Clinic.find().sort({ createdAt: -1 });
+const getAllClinics = async () => {
+  const clinics = await Clinic.find().sort({ createdAt: -1 }).lean();
+  const admins = await User.find({ role: "clinicadmin", clinicId: { $in: clinics.map((c) => c._id) } }).select("name clinicId").lean();
+  const adminNames = new Map(admins.map((a) => [String(a.clinicId), a.name]));
+  return clinics.map((c) => ({ ...c, adminName: adminNames.get(String(c._id)) || "" }));
+};
 
 const getMyClinic = (clinicId) => Clinic.findById(clinicId);
 
@@ -64,6 +69,36 @@ async function setMyLocation(clinicId, googleMapsUrl) {
   );
   if (!clinic) fail('العيادة غير موجودة', 404);
   return clinic;
+}
+
+async function updateClinic(clinicId, { name, phoneNumbers, adminName }) {
+  const existing = await Clinic.findById(clinicId);
+  if (!existing) fail("العيادة غير موجودة", 404);
+  const $set = {};
+  if (name !== undefined) $set.name = name;
+  if (phoneNumbers !== undefined) $set.phoneNumbers = phoneNumbers;
+  let clinic = existing;
+  if (Object.keys($set).length) {
+    clinic = await Clinic.findByIdAndUpdate(
+      clinicId,
+      { $set, $inc: { mutationVersion: 1 } },
+      { returnDocument: "after", runValidators: true },
+    );
+  }
+  let savedAdminName;
+  if (adminName !== undefined) {
+    const admin = await User.findOneAndUpdate(
+      { clinicId, role: "clinicadmin" },
+      { $set: { name: adminName } },
+      { returnDocument: "after" },
+    );
+    if (!admin) fail("حساب مدير العيادة غير موجود", 404);
+    savedAdminName = admin.name;
+  } else {
+    const admin = await User.findOne({ clinicId, role: "clinicadmin" }).select("name");
+    savedAdminName = admin ? admin.name : "";
+  }
+  return { ...clinic.toObject(), adminName: savedAdminName };
 }
 
 async function getActiveBySlug(slug) {
@@ -88,6 +123,7 @@ module.exports = {
   getMyClinic,
   setMyLogo,
   setMyLocation,
+  updateClinic,
   getActiveBySlug,
   setStatus,
 };
