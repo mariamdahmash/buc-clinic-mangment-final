@@ -10,6 +10,8 @@ import {
   CircleCheck,
   CircleX,
   ExternalLink,
+  Eye,
+  EyeOff,
   ImagePlus,
   MapPin,
   Pencil,
@@ -590,17 +592,36 @@ function StatCard({ icon, tone, label, value, detail }) {
 }
 
 function Field({ label, value, onChange, type = "text", required = false, placeholder = "" }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const input = (
+    <input
+      type={type === "password" && showPassword ? "text" : type}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      required={required}
+    />
+  );
   return (
     <label className="field-label">
       {label}
       {required && <i>*</i>}
-      <input
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        required={required}
-      />
+      {type === "password" ? (
+        <span className="password-input-wrap">
+          {input}
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={() => setShowPassword((current) => !current)}
+            aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+            title={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          >
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </span>
+      ) : (
+        input
+      )}
     </label>
   );
 }
