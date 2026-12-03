@@ -43,6 +43,12 @@ test('service groups: create group, add/edit/delete items, public page shows the
   const oa = await M.User.create({ name: 'o', email: 'oo@example.com', nationalId: '77777777777777', password: 'unused-hash', role: 'clinicadmin', clinicId: other.id });
   const otoken = jwt.sign({ id: oa.id }, process.env.JWT_SECRET);
   assert.equal((await api('put', `/service-groups/${gid}`, otoken, { name: 'hack' })).status, 404);
+  const sp = await M.specialties.create({ clinicId: clinic.id, name: 'نساء' });
+  const withSp = await api('put', `/service-groups/${gid}/items/${itemId}`, adminToken, { specialtyId: sp.id });
+  assert.equal(withSp.status, 200);
+  assert.equal((await api('put', `/service-groups/${gid}/items/${itemId}`, adminToken, { specialtyId: '0'.repeat(24) })).status, 400);
+  assert.equal((await api('delete', `/specialties/${sp.id}`, adminToken)).status, 409);
+  assert.equal((await api('put', `/service-groups/${gid}/items/${itemId}`, adminToken, { specialtyId: null })).status, 200);
   assert.equal((await api('get', '/service-groups', adminToken)).body.data.length, 1);
   assert.equal((await api('delete', `/service-groups/${gid}/items/${itemId}`, adminToken)).body.data.items.length, 0);
   assert.equal((await api('delete', `/service-groups/${gid}`, adminToken)).status, 200);

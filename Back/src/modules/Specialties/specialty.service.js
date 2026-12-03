@@ -2,6 +2,7 @@ const Specialty = require('./specialty.model');
 const { fail } = require('../../utils/errors');
 const Doctor = require('../Doctors/doctor.model');
 const Service = require('../Services/service.model');
+const ServiceGroup = require('../ServiceGroups/serviceGroup.model');
 
 // 1. جلب كل التخصصات الخاصة بالعيادة
 const getAll = (clinicId) => Specialty.find({ clinicId }).sort({ createdAt: -1 });
@@ -44,6 +45,11 @@ async function remove(clinicId, itemId) {
 
   const hasServices = await Service.exists({ clinicId, specialtyId: itemId });
   if (hasServices) {
+    fail('العنصر مرتبط ببيانات أخرى. احذف أو انقل البيانات المرتبطة أولًا، أو عطّل العنصر', 409);
+  }
+
+  const hasGroupItems = await ServiceGroup.exists({ clinicId, 'items.specialtyId': itemId });
+  if (hasGroupItems) {
     fail('العنصر مرتبط ببيانات أخرى. احذف أو انقل البيانات المرتبطة أولًا، أو عطّل العنصر', 409);
   }
 

@@ -4,6 +4,8 @@ const itemSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0, default: 0 },
+    // Optional link to one of the clinic's specialties.
+    specialtyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Specialty', default: null },
   },
   { timestamps: true },
 );

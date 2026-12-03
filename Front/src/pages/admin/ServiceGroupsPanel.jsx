@@ -8,6 +8,8 @@ const money = (value) => `${new Intl.NumberFormat("ar-EG", { maximumFractionDigi
 export default function ServiceGroupsPanel() {
   // `data.services` is the clinic's service groups (loaded once by the admin layout from /service-groups).
   const { data, loading, load, request } = useOutletContext();
+  const specialties = data.specialties || [];
+  const specialtyName = (value) => specialties.find((item) => item._id === (value?._id || value))?.name || "";
   const groups = data.services || [];
   const [openId, setOpenId] = useState(null);
   const [error, setError] = useState("");
@@ -35,7 +37,7 @@ export default function ServiceGroupsPanel() {
 
   async function saveItem(event) {
     event.preventDefault();
-    const body = { name: itemForm.name.trim(), price: Number(itemForm.price) };
+    const body = { name: itemForm.name.trim(), price: Number(itemForm.price), specialtyId: itemForm.specialtyId || null };
     const base = `/service-groups/${openId}/items`;
     const ok = await run(() => request(itemForm.id ? `${base}/${itemForm.id}` : base, { method: itemForm.id ? "PUT" : "POST", body }));
     if (ok) setItemForm(null);
@@ -70,19 +72,22 @@ export default function ServiceGroupsPanel() {
         </section>
       ) : (
         <section className="specialty-table-panel">
-          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}</h2></div><button className="primary-button specialty-add-button" disabled={busy} onClick={() => setItemForm({ name: "", price: "" })}><Plus size={18} /> إضافة خدمة</button></div>
+          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}</h2></div><button className="primary-button specialty-add-button" disabled={busy} onClick={() => setItemForm({ name: "", price: "", specialtyId: "" })}><Plus size={18} /> إضافة خدمة</button></div>
           {itemForm && (
             <form className="service-group-item-form" onSubmit={saveItem}>
               <label className="field-label">اسم الخدمة <i>*</i><input required value={itemForm.name} onChange={(event) => setItemForm({ ...itemForm, name: event.target.value })} placeholder="مثال: سونار حمل" /></label>
               <label className="field-label">السعر بالجنيه <i>*</i><input required type="number" min={0} max={1000000} step="0.01" value={itemForm.price} onChange={(event) => setItemForm({ ...itemForm, price: event.target.value })} /></label>
+              <label className="field-label">التخصص (اختياري)
+                <select value={itemForm.specialtyId} onChange={(event) => setItemForm({ ...itemForm, specialtyId: event.target.value })}><option value="">بدون تخصص</option>{specialties.map((specialty) => <option key={specialty._id} value={specialty._id}>{specialty.name}</option>)}</select>
+              </label>
               <div className="specialty-editor-actions"><button type="button" className="secondary-button" onClick={() => setItemForm(null)}><X size={15} /> إلغاء</button><button className="primary-button" disabled={busy}>{busy ? "جارٍ الحفظ..." : itemForm.id ? "حفظ التعديل" : "إضافة"}</button></div>
             </form>)}
           {open.items.length === 0 ? <div className="specialty-empty-state"><h3>لسه مفيش خدمات في المجموعة</h3><p>اضغطي «إضافة خدمة».</p></div>
-            : <div className="service-table-wrap"><table className="service-table"><thead><tr><th>#</th><th>الخدمة</th><th>السعر</th><th>الإجراءات</th></tr></thead><tbody>
+            : <div className="service-table-wrap"><table className="service-table"><thead><tr><th>#</th><th>الخدمة</th><th>التخصص</th><th>السعر</th><th>الإجراءات</th></tr></thead><tbody>
               {open.items.map((item, index) => (
-                <tr key={item._id}><td className="specialty-row-index">{index + 1}</td><td><strong>{item.name}</strong></td><td><strong className="service-price-cell">{money(item.price)}</strong></td>
+                <tr key={item._id}><td className="specialty-row-index">{index + 1}</td><td><strong>{item.name}</strong></td><td>{specialtyName(item.specialtyId) || "—"}</td><td><strong className="service-price-cell">{money(item.price)}</strong></td>
                   <td><div className="specialty-row-actions">
-                    <button type="button" className="specialty-action edit" aria-label={`تعديل ${item.name}`} onClick={() => setItemForm({ id: item._id, name: item.name, price: item.price })}><Pencil size={16} /></button>
+                    <button type="button" className="specialty-action edit" aria-label={`تعديل ${item.name}`} onClick={() => setItemForm({ id: item._id, name: item.name, price: item.price, specialtyId: item.specialtyId || "" })}><Pencil size={16} /></button>
                     <button type="button" className="specialty-action delete" aria-label={`حذف ${item.name}`} onClick={() => setConfirm({ type: "item", id: item._id, label: item.name })}><Trash2 size={16} /></button>
                   </div></td></tr>))}
             </tbody></table></div>}
