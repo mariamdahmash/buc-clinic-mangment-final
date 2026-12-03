@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Layers3, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 
@@ -6,9 +6,9 @@ const money = (value) => `${new Intl.NumberFormat("ar-EG", { maximumFractionDigi
 
 // Service groups panel inside the Services page: she creates a group (e.g. "خدمات عيادات النساء"), opens it, and adds rows of name + price.
 export default function ServiceGroupsPanel() {
-  const { request } = useOutletContext();
-  const [groups, setGroups] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // `data.services` is the clinic's service groups (loaded once by the admin layout from /service-groups).
+  const { data, loading, load, request } = useOutletContext();
+  const groups = data.services || [];
   const [openId, setOpenId] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -17,14 +17,6 @@ export default function ServiceGroupsPanel() {
   const [confirm, setConfirm] = useState(null); // { type: 'group'|'item', id, label }
 
   const open = groups.find((group) => group._id === openId);
-
-  async function load() {
-    setLoading(true);
-    try { setGroups(await request("/service-groups")); setError(""); }
-    catch (e) { setError(e?.message || "تعذر تحميل المجموعات."); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { load(); }, []);
 
   async function run(fn) {
     setBusy(true);

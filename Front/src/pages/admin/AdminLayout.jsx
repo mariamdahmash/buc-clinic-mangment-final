@@ -26,7 +26,7 @@ export default function AdminLayout() {
     setGlobalError("");
     try {
       const keys = ["specialties", "doctors", "services", "schedules", "bookings"];
-      const values = await Promise.all(keys.map((k) => request("/" + k)));
+      const values = await Promise.all(keys.map((k) => request(k === "services" ? "/service-groups" : "/" + k)));
       const nextData = Object.fromEntries(keys.map((k, i) => [k, values[i]]));
       setData((current) => ({
         ...nextData,
