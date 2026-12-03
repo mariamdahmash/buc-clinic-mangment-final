@@ -18,10 +18,32 @@ import {
   X,
 } from "lucide-react";
 import { useAdminResource } from "../../hooks/useAdminResource";
+import ServiceGroupsPanel from "./ServiceGroupsPanel";
 
 const PAGE_SIZE = 7;
 
+// The Services page has two tabs: service groups (name + price rows, shown on the landing page) and the original single-services list.
 export default function ServicesPage() {
+  const [tab, setTab] = useState("groups");
+  return (
+    <div className="clinic-resource-page">
+      <section className="clinic-resource-hero clinic-resource-hero--services">
+        <div className="clinic-resource-hero__copy">
+          <span>إدارة العيادة</span>
+          <h2>الخدمات</h2>
+          <p>أنشئي مجموعات الخدمات بأسعارها، أو أدِيري الخدمات المفردة.</p>
+        </div>
+      </section>
+      <div className="services-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "groups"} className={tab === "groups" ? "is-active" : ""} onClick={() => setTab("groups")}>مجموعات الخدمات</button>
+        <button type="button" role="tab" aria-selected={tab === "list"} className={tab === "list" ? "is-active" : ""} onClick={() => setTab("list")}>الخدمات المفردة</button>
+      </div>
+      {tab === "groups" ? <ServiceGroupsPanel /> : <ServicesList />}
+    </div>
+  );
+}
+
+function ServicesList() {
   const {
     items,
     allData,
@@ -116,13 +138,6 @@ export default function ServicesPage() {
 
   return (
     <div className="clinic-resource-page">
-      <section className="clinic-resource-hero clinic-resource-hero--services">
-        <div className="clinic-resource-hero__copy">
-          <span>إدارة العيادة</span>
-          <h2>إدارة الخدمات</h2>
-          <p>اعرض خدمات العيادة وأسعارها وأضف خدمات جديدة بسهولة.</p>
-        </div>
-      </section>
 
       <section className="service-stat-grid" aria-label="ملخص الخدمات">
         <ServiceStat icon={<Layers3 size={22} />} label="إجمالي الخدمات" value={items.length} tone="blue" />
