@@ -17,6 +17,7 @@ app.use('/api/v1', require('./modules/Clinics/clinic.routes'));
 app.use('/api/v1/specialties', require('./modules/Specialties/specialty.routes'));
 app.use('/api/v1/doctors', require('./modules/Doctors/doctor.routes'));
 app.use('/api/v1/services', require('./modules/Services/service.routes'));
+app.use('/api/v1/service-groups', require('./modules/ServiceGroups/serviceGroup.routes'));
 app.use('/api/v1/schedules', require('./modules/Schedules/schedule.routes'));
 app.use('/api/v1/bookings', require('./modules/Bookings/booking.routes'));
 const { notFound, errorHandler } = require('../middlewares/error.middleware');

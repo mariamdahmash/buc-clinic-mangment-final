@@ -4,6 +4,7 @@ const bookingService = require('../Bookings/booking.service');
 const Specialty = require('../Specialties/specialty.model');
 const Doctor = require('../Doctors/doctor.model');
 const Service = require('../Services/service.model');
+const ServiceGroup = require('../ServiceGroups/serviceGroup.model');
 const Schedule = require('../Schedules/schedule.model');
 
 async function getClinicBySlug(slug) {
@@ -16,7 +17,8 @@ async function getClinicBySlug(slug) {
   const services = await Service.find({ clinicId, isActive: true, $or: [{ specialtyId: null }, { specialtyId: { $in: ids } }] });
   const schedules = await Schedule.find({ clinicId, isActive: true, doctorId: { $in: doctors.map(d => d._id) }, date: { $gte: DateTime.now().setZone('Africa/Cairo').toISODate() } }).sort({ date: 1, startTime: 1 });
 
-  return { clinic, specialties, doctors, services, schedules };
+  const serviceGroups = await ServiceGroup.find({ clinicId, isActive: true }).sort({ createdAt: 1 }).select('name items._id items.name items.price items.specialtyId');
+  return { clinic, specialties, doctors, services, serviceGroups, schedules };
 }
 async function getSlots(slug, scheduleId) {
   const clinic = await clinicService.getActiveBySlug(slug);
