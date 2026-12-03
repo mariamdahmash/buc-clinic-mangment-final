@@ -4,6 +4,7 @@ module.exports = {
   specialties: require('../src/modules/Specialties/specialty.model'),
   doctors: require('../src/modules/Doctors/doctor.model'),
   services: require('../src/modules/Services/service.model'),
+  serviceGroups: require('../src/modules/ServiceGroups/serviceGroup.model'),
   schedules: require('../src/modules/Schedules/schedule.model'),
   bookings: require('../src/modules/Bookings/booking.model'),
 };
