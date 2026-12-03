@@ -6852,3 +6852,37 @@ button:disabled {
     width: calc(100% - 28px);
   }
 }
+
+/* Mobile: show the dashboard page links (they were hidden, so there was no way to switch pages) */
+@media (max-width: 650px) {
+  .admin-sidebar {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .admin-sidebar > nav {
+    order: 3;
+    flex: 0 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-sidebar > nav .sidebar-link {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-bottom: 0;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .admin-sidebar > nav .sidebar-link.active {
+    background: #2f5d9e;
+  }
+  .admin-sidebar > nav .sidebar-link small {
+    display: none;
+  }
+  .admin-sidebar > .sidebar-link {
+    display: none;
+  }
+}
