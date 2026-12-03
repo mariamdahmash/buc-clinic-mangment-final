@@ -6,6 +6,7 @@ import Header from '../components/common/Header';
 import HeroSection from '../components/landing/HeroSection';
 import ServicesSection from '../components/landing/ServicesSection';
 import DoctorsSection from '../components/landing/DoctorsSection';
+import ClinicPricesSection from '../components/landing/ClinicPricesSection';
 import SpecialtiesSection from '../components/landing/SpecialtiesSection';
 import ContactForm from '../components/landing/ContactForm';
 import ClinicInfoStrip from '../components/landing/ClinicInfoStrip';
@@ -29,12 +30,13 @@ export default function ClinicLandingPage() {
   if (loading) return <main className="landing-state" dir="rtl"><span><HeartPulse size={28} /></span><b>جاري تحميل بيانات العيادة...</b><i /></main>;
   if (error || !data?.clinic) return <main className="landing-state landing-state--error" dir="rtl"><span><HeartPulse size={28} /></span><h1>تعذر تحميل صفحة العيادة</h1><p>{error || 'العيادة غير متاحة حاليًا.'}</p><button onClick={() => window.location.reload()}><RefreshCw size={17} /> إعادة المحاولة</button></main>;
 
-  const { clinic, specialties = [], services = [], doctors = [], schedules = [] } = data;
+  const { clinic, specialties = [], services = [], serviceGroups = [], doctors = [], schedules = [] } = data;
   return <div className="landing-page landing-page--reference">
     <Header clinic={clinic} />
     <main>
       <HeroSection clinic={clinic} doctors={doctors} schedules={schedules} />
       <ServicesSection services={services} />
+      <ClinicPricesSection serviceGroups={serviceGroups} />
       <SpecialtiesSection specialties={specialties} />
       <DoctorsSection doctors={doctors} />
       <ClinicInfoStrip clinic={clinic} />
