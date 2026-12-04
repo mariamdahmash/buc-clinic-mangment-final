@@ -28,4 +28,5 @@ const googleMapsUrl = z.string().max(2048).refine(value => {
   }
 }, 'أدخلي رابط Google Maps صحيحًا يبدأ بـ https://');
 const clinicLocation = z.object({ googleMapsUrl }).strict();
-module.exports = { clinic, clinicUpdate, clinicLogo, clinicLocation };
+const clinicDelete = z.object({ password: z.string().min(1).max(72) }).strict();
+module.exports = { clinic, clinicUpdate, clinicLogo, clinicLocation, clinicDelete };
