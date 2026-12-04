@@ -3,6 +3,7 @@ import ClinicLandingPage from './pages/ClinicLandingPage';
 import NotFoundPage from './pages/NotFoundPage';
 import LoginPage from './pages/LoginPage';
 import SuperAdminDashboard from './pages/admin/SuperAdminDashboard';
+import SuperAdminSettingsPage from "./pages/admin/SuperAdminSettingsPage";
 import AdminLayout from './pages/admin/AdminLayout';
 import ClinicOverview from './pages/admin/ClinicOverview';
 import SpecialtiesPage from './pages/admin/SpecialtiesPage';
@@ -41,6 +42,7 @@ function AppRoutes() {
       {/* مسارات مدير النظام */}
       <Route element={<RoleGuard role="superadmin" />}>
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
+        <Route path="/super-admin/settings" element={<SuperAdminSettingsPage />} />
       </Route>
 
       {/* مسارات مدير العيادة (السايد بار + الصفحات المستقلة) */}

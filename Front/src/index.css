@@ -7056,3 +7056,21 @@ button:disabled {
     display: block;
   }
 }
+
+/* Field captions: label text and required asterisk stay on one line */
+.field-label .field-caption { display: block; line-height: 1.5; }
+.field-label .field-caption i { margin-inline-start: 3px; }
+
+/* Super admin settings page */
+.sa-settings-form { display: grid; gap: 14px; padding: 20px 22px 0; }
+.sa-settings-form .form-grid { grid-template-columns: 1fr; gap: 16px; max-width: 460px; }
+.sa-settings-form .field-label input { background: #fff; font-weight: 500; }
+.sa-settings-hint { color: #788b9d; font-size: 12px; margin-top: -4px; }
+.sa-settings-form .form-error,
+.sa-settings-form .form-success { margin: 0; }
+.sa-settings-footer { margin: 6px -22px 0; }
+@media (max-width: 640px) {
+  .sa-settings-form { padding: 16px 16px 0; }
+  .sa-settings-footer { margin: 6px -16px 0; padding: 14px 16px; flex-direction: column; align-items: stretch; }
+  .sa-settings-footer button { justify-content: center; }
+}

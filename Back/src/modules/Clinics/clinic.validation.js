@@ -10,6 +10,8 @@ const clinicUpdate = z.object({
   name: text.optional(),
   phoneNumbers: z.array(z.string().regex(/^\+?[\d ()-]{8,20}$/)).max(5).optional(),
   adminName: text.optional(),
+  adminNationalId: z.string().trim().regex(/^\d{14}$/, 'الرقم القومي يجب أن يكون 14 رقمًا').optional(),
+  adminPassword: password.optional(),
 }).strict().refine(v => Object.keys(v).length > 0, 'لا توجد بيانات للتعديل');
 const clinicLogo = z.object({ logo: clinicLogoValue }).strict();
 const googleMapsUrl = z.string().max(2048).refine(value => {
