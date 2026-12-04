@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Bell, BellRing, CalendarClock, Check, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, BellRing, CalendarClock, Check, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar";
 import { useAuth } from "../../context/AuthContext";
@@ -7,16 +7,25 @@ import { useAuth } from "../../context/AuthContext";
 export default function AdminShell({ title, subtitle, counts, children, variant = "", notifications = [], onMarkNotificationsRead }) {
   const { user } = useAuth();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const onKey = (event) => { if (event.key === "Escape") setSidebarOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sidebarOpen]);
   const isSuperAdmin = variant === "super-admin";
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (
     <div className={`admin-layout ${isSuperAdmin ? "admin-layout--super" : ""}`} dir="rtl">
-      <AdminSidebar counts={counts} />
+      <AdminSidebar counts={counts} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className={`admin-backdrop ${sidebarOpen ? "is-open" : ""}`} onClick={() => setSidebarOpen(false)} aria-hidden="true" />
 
       <main className="admin-main">
         <header className={`admin-topbar ${isSuperAdmin ? "admin-topbar--super" : ""}`}>
-          <div>
+          <button type="button" className="admin-menu-button" aria-label="فتح القائمة" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Menu size={21} /></button>
+          <div className="admin-topbar-title">
             <span className="eyebrow">{isSuperAdmin ? "BUC CLINIC MANAGEMENT" : "BUC CLINIC / DASHBOARD"}</span>
             <h1>{title}</h1>
             <p>{subtitle}</p>
