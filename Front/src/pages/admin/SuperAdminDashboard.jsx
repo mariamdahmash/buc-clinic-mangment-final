@@ -616,8 +616,7 @@ function Field({ label, value, onChange, type = "text", required = false, placeh
   );
   return (
     <label className="field-label">
-      {label}
-      {required && <i>*</i>}
+      <span className="field-caption">{label}{required && <i>*</i>}</span>
       {type === "password" ? (
         <span className="password-input-wrap">
           {input}

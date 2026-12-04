@@ -10,8 +10,7 @@ function PasswordField({ label, value, onChange, required = false, autoComplete 
   const [show, setShow] = useState(false);
   return (
     <label className="field-label">
-      {label}
-      {required && <i>*</i>}
+      <span className="field-caption">{label}{required && <i>*</i>}</span>
       <span className="password-input-wrap">
         <input type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} required={required} autoComplete={autoComplete} />
         <button type="button" className="password-toggle" onClick={() => setShow((v) => !v)} aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
@@ -80,20 +79,20 @@ export default function SuperAdminSettingsPage() {
           {loading ? (
             <p>جارٍ التحميل...</p>
           ) : (
-            <form className="admin-form" onSubmit={submit}>
+            <form className="admin-form sa-settings-form" onSubmit={submit}>
               <div className="form-grid">
                 <label className="field-label">
-                  الرقم القومي<i>*</i>
+                  <span className="field-caption">الرقم القومي<i>*</i></span>
                   <input value={nationalId} onChange={(e) => setNationalId(e.target.value)} inputMode="numeric" maxLength={14} required autoComplete="username" />
                 </label>
                 <PasswordField label="كلمة المرور الحالية" value={passwords.currentPassword} onChange={setPw("currentPassword")} required autoComplete="current-password" />
                 <PasswordField label="كلمة المرور الجديدة" value={passwords.newPassword} onChange={setPw("newPassword")} autoComplete="new-password" />
                 <PasswordField label="تأكيد كلمة المرور الجديدة" value={passwords.confirmPassword} onChange={setPw("confirmPassword")} autoComplete="new-password" />
               </div>
-              <small>كلمة المرور الجديدة 12 حرفًا على الأقل.</small>
+              <small className="sa-settings-hint">كلمة المرور الجديدة 12 حرفًا على الأقل.</small>
               {error && <div className="form-error" role="alert">{error}</div>}
               {notice && <div className="form-success" role="status">{notice}</div>}
-              <div className="clinic-settings-footer">
+              <div className="clinic-settings-footer sa-settings-footer">
                 <span>الرقم القومي الحالي: {savedId || "-"}</span>
                 <button className="primary-button" disabled={saving}>
                   {saving ? <><LoaderCircle className="spin" size={16} /> جارٍ الحفظ...</> : <><Save size={17} /> حفظ</>}
