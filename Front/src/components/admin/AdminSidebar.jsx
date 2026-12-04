@@ -10,6 +10,7 @@ import {
   CalendarClock,
   CalendarCheck,
   Settings,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -22,12 +23,12 @@ const clinicLinks = [
   { to: "/clinic-admin/bookings", label: "الحجوزات", key: "bookings", icon: CalendarCheck },
 ];
 
-export default function AdminSidebar({ counts }) {
+export default function AdminSidebar({ counts, open = false, onClose }) {
   const { user, signOut } = useAuth();
   const isSuper = user?.role === "superadmin";
 
   return (
-    <aside className="admin-sidebar">
+    <aside className={`admin-sidebar ${open ? "is-open" : ""}`} onClick={(event) => { if (event.target.closest("a")) onClose?.(); }}>
       <div className="admin-brand">
         <span className="admin-brand-mark">
           <Globe2 size={22} />
@@ -37,6 +38,8 @@ export default function AdminSidebar({ counts }) {
           <small>Clinic Management</small>
         </span>
       </div>
+
+      <button type="button" className="admin-sidebar-close" aria-label="إغلاق القائمة" onClick={onClose}><X size={20} /></button>
 
       <div className="sidebar-label">مساحة العمل</div>
 

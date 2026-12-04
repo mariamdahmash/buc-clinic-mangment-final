@@ -6866,3 +6866,130 @@ button:disabled {
     max-width: 100%;
   }
 }
+
+/* Mobile: sidebar is hidden and slides in from the side with a menu button */
+.admin-menu-button,
+.admin-sidebar-close,
+.admin-backdrop {
+  display: none;
+}
+@media (max-width: 650px) {
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 60;
+    width: min(290px, 84vw);
+    padding: 22px 18px;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    box-shadow: -12px 0 30px rgba(8, 20, 40, 0.35);
+  }
+  .admin-sidebar.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease;
+  }
+  .admin-sidebar .admin-brand {
+    padding-inline-end: 44px;
+  }
+  .admin-sidebar .sidebar-label {
+    display: block;
+    margin: 28px 10px 12px;
+  }
+  .admin-sidebar .sidebar-link {
+    display: flex;
+  }
+  .admin-sidebar .user-meta {
+    display: block;
+  }
+  .admin-sidebar .sidebar-bottom {
+    margin: auto 0 0;
+    padding-top: 18px;
+    border-top: 1px solid #293750;
+  }
+  .admin-sidebar-close {
+    position: absolute;
+    top: 18px;
+    left: 16px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    cursor: pointer;
+  }
+  .admin-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(9, 20, 38, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .admin-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .admin-topbar-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .admin-topbar .eyebrow {
+    display: none;
+  }
+  .admin-topbar h1 {
+    font-size: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-topbar p {
+    margin-top: 2px;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-menu-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #d9e6ef;
+    border-radius: 12px;
+    background: #fff;
+    color: #17243b;
+    cursor: pointer;
+  }
+  .admin-topbar--super .admin-menu-button {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .admin-topbar--super {
+    min-height: 0;
+    padding: 12px 14px;
+  }
+  .admin-topbar-account > span:last-child {
+    display: none;
+  }
+}
