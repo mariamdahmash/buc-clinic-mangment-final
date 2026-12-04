@@ -44,13 +44,23 @@ export default function AdminSidebar({ counts, open = false, onClose }) {
       <div className="sidebar-label">مساحة العمل</div>
 
       {isSuper ? (
-        <NavLink
-          to="/super-admin"
-          className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
-        >
-          <Building2 size={18} />
-          إدارة العيادات
-        </NavLink>
+        <nav aria-label="أقسام مدير النظام">
+          <NavLink
+            to="/super-admin"
+            end
+            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+          >
+            <Building2 size={18} />
+            إدارة العيادات
+          </NavLink>
+          <NavLink
+            to="/super-admin/settings"
+            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+          >
+            <Settings size={18} />
+            ضبط الإعدادات
+          </NavLink>
+        </nav>
       ) : (
         <nav aria-label="أقسام العيادة">
           {clinicLinks.map(({ to, label, key, icon: Icon, end }) => (
