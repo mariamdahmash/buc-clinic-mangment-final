@@ -57,7 +57,7 @@ export default function SuperAdminDashboard() {
   const [page, setPage] = useState(1);
   const [form, setForm] = useState(emptyForm);
   const [editTarget, setEditTarget] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", phoneNumbers: "", adminName: "" });
+  const [editForm, setEditForm] = useState({ name: "", phoneNumbers: "", adminName: "", adminNationalId: "", adminPassword: "" });
 
   const load = async () => {
     setLoading(true);
@@ -171,6 +171,8 @@ export default function SuperAdminDashboard() {
       name: clinic.name || "",
       phoneNumbers: Array.isArray(clinic.phoneNumbers) ? clinic.phoneNumbers.join("، ") : "",
       adminName: clinic.adminName || "",
+      adminNationalId: clinic.adminNationalId || "",
+      adminPassword: "",
     });
   };
 
@@ -180,6 +182,12 @@ export default function SuperAdminDashboard() {
     setSaving(true);
     setError("");
     setNotice("");
+    const adminNationalId = editForm.adminNationalId.trim();
+    if (!/^\d{14}$/.test(adminNationalId)) {
+      setSaving(false);
+      setError("الرقم القومي للمدير لازم يكون 14 رقم.");
+      return;
+    }
     try {
       await updateClinic(token, editTarget._id, {
         name: editForm.name.trim(),
@@ -188,6 +196,8 @@ export default function SuperAdminDashboard() {
           .map((phone) => phone.trim())
           .filter(Boolean),
         adminName: editForm.adminName.trim(),
+        adminNationalId,
+        ...(editForm.adminPassword ? { adminPassword: editForm.adminPassword } : {}),
       });
       setEditTarget(null);
       setNotice("تم حفظ تعديلات العيادة بنجاح.");
@@ -553,7 +563,7 @@ export default function SuperAdminDashboard() {
               <div>
                 <span className="eyebrow">EDIT CLINIC</span>
                 <h2 id="edit-clinic-title">تعديل بيانات العيادة</h2>
-                <p>تعديل اسم العيادة وأرقام التواصل واسم مدير العيادة.</p>
+                <p>تعديل بيانات العيادة وبيانات مدير العيادة (الاسم والرقم القومي وكلمة المرور).</p>
               </div>
               <button className="icon-button" type="button" onClick={() => setEditTarget(null)} disabled={saving} aria-label="إغلاق">
                 <X />
@@ -564,6 +574,8 @@ export default function SuperAdminDashboard() {
                 <Field label="اسم العيادة" value={editForm.name} onChange={(value) => updateEdit("name", value)} required />
                 <Field label="أرقام الهاتف" value={editForm.phoneNumbers} onChange={(value) => updateEdit("phoneNumbers", value)} placeholder="افصل بين الأرقام بفاصلة" />
                 <Field label="اسم المدير" value={editForm.adminName} onChange={(value) => updateEdit("adminName", value)} required />
+                <Field label="الرقم القومي للمدير" value={editForm.adminNationalId} onChange={(value) => updateEdit("adminNationalId", value)} required />
+                <Field label="كلمة مرور جديدة للمدير (اختياري)" type="password" value={editForm.adminPassword} onChange={(value) => updateEdit("adminPassword", value)} placeholder="سيبها فاضية لو مش عايز تغيّرها" />
               </div>
               {error && <div className="form-error" role="alert">{error}</div>}
               <div className="modal-actions">
