@@ -44,9 +44,12 @@ async function createClinicWithAdmin({ adminData, ...data }) {
 
 const getAllClinics = async () => {
   const clinics = await Clinic.find().sort({ createdAt: -1 }).lean();
-  const admins = await User.find({ role: "clinicadmin", clinicId: { $in: clinics.map((c) => c._id) } }).select("name clinicId").lean();
-  const adminNames = new Map(admins.map((a) => [String(a.clinicId), a.name]));
-  return clinics.map((c) => ({ ...c, adminName: adminNames.get(String(c._id)) || "" }));
+  const admins = await User.find({ role: "clinicadmin", clinicId: { $in: clinics.map((c) => c._id) } }).select("name nationalId clinicId").lean();
+  const adminsByClinic = new Map(admins.map((a) => [String(a.clinicId), a]));
+  return clinics.map((c) => {
+    const admin = adminsByClinic.get(String(c._id));
+    return { ...c, adminName: admin?.name || "", adminNationalId: admin?.nationalId || "" };
+  });
 };
 
 const getMyClinic = (clinicId) => Clinic.findById(clinicId);
@@ -71,13 +74,29 @@ async function setMyLocation(clinicId, googleMapsUrl) {
   return clinic;
 }
 
-async function updateClinic(clinicId, { name, phoneNumbers, adminName }) {
+async function updateClinic(clinicId, { name, phoneNumbers, adminName, adminNationalId, adminPassword }) {
   const existing = await Clinic.findById(clinicId);
   if (!existing) fail("العيادة غير موجودة", 404);
+  const wantsAdminChange = adminName !== undefined || adminNationalId !== undefined || adminPassword !== undefined;
+  // Check everything about the admin first, so a failure changes nothing.
+  let admin = await User.findOne({ clinicId, role: "clinicadmin" });
+  if (wantsAdminChange) {
+    if (!admin) fail("حساب مدير العيادة غير موجود", 404);
+    if (adminNationalId !== undefined && adminNationalId !== admin.nationalId
+      && await User.exists({ nationalId: adminNationalId, _id: { $ne: admin._id } })) {
+      fail("الرقم القومي مستخدم بالفعل", 400);
+    }
+  }
   const $set = {};
   if (name !== undefined) $set.name = name;
   if (phoneNumbers !== undefined) $set.phoneNumbers = phoneNumbers;
   let clinic = existing;
+  if (wantsAdminChange) {
+    if (adminName !== undefined) admin.name = adminName;
+    if (adminNationalId !== undefined) admin.nationalId = adminNationalId;
+    if (adminPassword !== undefined) admin.password = await bcrypt.hash(adminPassword, 12);
+    try { await admin.save(); } catch (e) { if (e?.code === 11000) fail("الرقم القومي مستخدم بالفعل", 400); throw e; }
+  }
   if (Object.keys($set).length) {
     clinic = await Clinic.findByIdAndUpdate(
       clinicId,
@@ -85,20 +104,7 @@ async function updateClinic(clinicId, { name, phoneNumbers, adminName }) {
       { returnDocument: "after", runValidators: true },
     );
   }
-  let savedAdminName;
-  if (adminName !== undefined) {
-    const admin = await User.findOneAndUpdate(
-      { clinicId, role: "clinicadmin" },
-      { $set: { name: adminName } },
-      { returnDocument: "after" },
-    );
-    if (!admin) fail("حساب مدير العيادة غير موجود", 404);
-    savedAdminName = admin.name;
-  } else {
-    const admin = await User.findOne({ clinicId, role: "clinicadmin" }).select("name");
-    savedAdminName = admin ? admin.name : "";
-  }
-  return { ...clinic.toObject(), adminName: savedAdminName };
+  return { ...clinic.toObject(), adminName: admin?.name || "", adminNationalId: admin?.nationalId || "" };
 }
 
 async function getActiveBySlug(slug) {
