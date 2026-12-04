@@ -6,6 +6,7 @@ import Header from '../components/common/Header';
 import HeroSection from '../components/landing/HeroSection';
 import DoctorsSection from '../components/landing/DoctorsSection';
 import ClinicPricesSection from '../components/landing/ClinicPricesSection';
+import LabTestsSection from '../components/landing/LabTestsSection';
 import SpecialtiesSection from '../components/landing/SpecialtiesSection';
 import ContactForm from '../components/landing/ContactForm';
 import ClinicInfoStrip from '../components/landing/ClinicInfoStrip';
@@ -36,6 +37,7 @@ export default function ClinicLandingPage() {
       <HeroSection clinic={clinic} doctors={doctors} schedules={schedules} />
       <ClinicPricesSection serviceGroups={serviceGroups} />
       <SpecialtiesSection specialties={specialties} />
+      <LabTestsSection />
       <DoctorsSection doctors={doctors} />
       <ClinicInfoStrip clinic={clinic} />
       <ContactForm clinic={clinic} specialties={specialties} />

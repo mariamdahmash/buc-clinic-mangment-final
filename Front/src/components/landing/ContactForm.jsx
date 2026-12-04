@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Phone, MapPin, Facebook, ArrowUpLeft, ArrowLeft, ChevronDown, FlaskConical } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Phone, MapPin, Facebook, ArrowUpLeft, ArrowLeft, ChevronDown } from 'lucide-react';
 
 const LAB_TESTS = 'التحاليل';
 
@@ -7,12 +7,11 @@ export default function ContactForm({ clinic, specialties }) {
   const [form, setForm] = useState({ name: '', phone: '', service: 'استفسار عام' });
   const [notice, setNotice] = useState('');
 
-  const askAboutLabTests = () => {
-    setForm((current) => ({ ...current, service: LAB_TESTS }));
-    const formElement = document.getElementById('inquiry-form');
-    formElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), 400);
-  };
+  useEffect(() => {
+    const onSelect = (event) => setForm((current) => ({ ...current, service: event.detail?.service || current.service }));
+    window.addEventListener('inquiry:select', onSelect);
+    return () => window.removeEventListener('inquiry:select', onSelect);
+  }, []);
 
   const submitForm = (event) => {
     event.preventDefault();
@@ -33,16 +32,7 @@ export default function ContactForm({ clinic, specialties }) {
           <h2 className="mt-3 text-3xl font-extrabold text-brand-950 sm:text-4xl">خلّي استفسارك أول خطوة</h2>
           <p className="mt-4 leading-8 text-slate-600">يمكنك الاتصال مباشرة أو تجهيز رسالة استفسار عبر واتساب.</p>
           
-          <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
-            <span className="rounded-xl bg-white p-3 text-brand-700"><FlaskConical size={22} /></span>
-            <span className="min-w-0 flex-1 basis-40">
-              <b className="block text-lg text-brand-950">التحاليل</b>
-              <small className="mt-1 block leading-6 text-slate-600">جميع أنواع التحاليل الطبية متاحة.</small>
-            </span>
-            <button type="button" onClick={askAboutLabTests} className="rounded-xl bg-brand-700 px-5 py-2.5 font-extrabold text-white transition hover:bg-brand-800">استفسار</button>
-          </div>
-
-          <div className="mt-5 space-y-5">
+          <div className="mt-8 space-y-5">
             {clinic?.phoneNumbers?.map((phone, idx) => (
               <a key={idx} href={`tel:${phone}`} className="flex items-center gap-4 rounded-2xl border border-slate-100 p-4 transition hover:border-brand-200 hover:bg-brand-50/50">
                 <span className="rounded-xl bg-brand-50 p-3 text-brand-700"><Phone size={22} /></span>
