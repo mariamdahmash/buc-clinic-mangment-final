@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Phone, MapPin, Facebook, ArrowUpLeft, ArrowLeft, ChevronDown } from 'lucide-react';
+
+const LAB_TESTS = 'التحاليل';
 
 export default function ContactForm({ clinic, specialties }) {
   const [form, setForm] = useState({ name: '', phone: '', service: 'استفسار عام' });
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    const onSelect = (event) => setForm((current) => ({ ...current, service: event.detail?.service || current.service }));
+    window.addEventListener('inquiry:select', onSelect);
+    return () => window.removeEventListener('inquiry:select', onSelect);
+  }, []);
 
   const submitForm = (event) => {
     event.preventDefault();
@@ -53,7 +61,7 @@ export default function ContactForm({ clinic, specialties }) {
           </div>
         </div>
 
-        <form onSubmit={submitForm} className="rounded-[2rem] border border-brand-100 bg-brand-50/60 p-5 sm:p-8">
+        <form id="inquiry-form" onSubmit={submitForm} className="rounded-[2rem] border border-brand-100 bg-brand-50/60 p-5 sm:p-8">
           <div className="mb-6">
             <h3 className="text-xl font-extrabold text-brand-950">جهّز رسالة استفسار</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">املأ البيانات الأساسية لفتح رسالة واتساب ومراجعتها قبل الإرسال.</p>
@@ -69,6 +77,7 @@ export default function ContactForm({ clinic, specialties }) {
           <div className="relative">
             <select id="service" value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} className="mb-5 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3.5 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100">
               <option>استفسار عام</option>
+              <option value={LAB_TESTS}>{LAB_TESTS}</option>
               {specialties?.map((spec) => (
                 <option key={spec._id} value={spec.name}>{spec.name}</option>
               ))}
