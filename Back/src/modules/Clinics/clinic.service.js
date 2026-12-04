@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const Clinic = require("./clinic.model");
 const User = require("../Auth/user.model"); // 👈 تعديل مسار الموديل هنا
 const { fail } = require("../../utils/errors");
+const M = require("../../../config/models");
 
 async function createClinicWithAdmin({ adminData, ...data }) {
   // 1. التحقق من عدم تكرار البريد أو الرقم القومي للمدير مسبقاً
@@ -123,7 +124,38 @@ async function setStatus(clinicId, isActive) {
   return clinic;
 }
 
+// Every collection that belongs to a clinic. Users are limited to clinic admins so a super admin is never touched.
+const relatedFilters = (clinicId) => [
+  ["bookings", M.bookings, { clinicId }],
+  ["schedules", M.schedules, { clinicId }],
+  ["doctors", M.doctors, { clinicId }],
+  ["serviceGroups", M.serviceGroups, { clinicId }],
+  ["services", M.services, { clinicId }],
+  ["specialties", M.specialties, { clinicId }],
+  ["admins", M.User, { clinicId, role: "clinicadmin" }],
+];
+
+async function getDeletePreview(clinicId) {
+  const clinic = await Clinic.findById(clinicId).select("name");
+  if (!clinic) fail("العيادة غير موجودة", 404);
+  const counts = {};
+  for (const [key, model, filter] of relatedFilters(clinic._id)) counts[key] = await model.countDocuments(filter);
+  return { name: clinic.name, counts };
+}
+
+// Permanent delete. Related data goes first and the clinic last, so a failure midway can simply be retried.
+async function deleteClinic(clinicId) {
+  const clinic = await Clinic.findById(clinicId).select("name");
+  if (!clinic) fail("العيادة غير موجودة", 404);
+  const deleted = {};
+  for (const [key, model, filter] of relatedFilters(clinic._id)) deleted[key] = (await model.deleteMany(filter)).deletedCount;
+  await Clinic.deleteOne({ _id: clinic._id });
+  return { name: clinic.name, deleted };
+}
+
 module.exports = {
+  getDeletePreview,
+  deleteClinic,
   createClinicWithAdmin,
   getAllClinics,
   getMyClinic,

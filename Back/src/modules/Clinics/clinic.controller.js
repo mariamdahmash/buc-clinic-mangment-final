@@ -23,4 +23,10 @@ const setStatus = async (req, res) => {
   const { isActive } = status.parse(req.body);
   res.json({ success: true, data: await service.setStatus(clinicId, isActive) });
 };
-module.exports = { createClinic, getAllClinics, getMyClinic, setMyLogo, setMyLocation, updateClinic, setStatus };
+const deletePreview = async (req, res) => {
+  res.json({ success: true, data: await service.getDeletePreview(id.parse(req.params.id)) });
+};
+const deleteClinic = async (req, res) => {
+  res.json({ success: true, data: await service.deleteClinic(id.parse(req.params.id)) });
+};
+module.exports = { deletePreview, deleteClinic, createClinic, getAllClinics, getMyClinic, setMyLogo, setMyLocation, updateClinic, setStatus };

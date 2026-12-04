@@ -7074,3 +7074,12 @@ button:disabled {
   .sa-settings-footer { margin: 6px -16px 0; padding: 14px 16px; flex-direction: column; align-items: stretch; }
   .sa-settings-footer button { justify-content: center; }
 }
+
+/* Permanent clinic delete */
+.super-icon-action.delete { background: #fff; color: #a32626; border-color: #e8b9b9; }
+.super-icon-action.delete:hover { background: #fbeaea; color: #8a1c1c; }
+.delete-clinic-summary { padding: 12px 14px; border: 1px solid #f1d3d3; border-radius: 10px; background: #fff7f7; color: #6b2b2b; font-size: 13px; }
+.delete-clinic-summary ul { margin: 8px 0 0; padding: 0 18px 0 0; display: grid; gap: 3px; }
+.delete-clinic-summary p { margin: 6px 0 0; }
+.primary-button.danger-button { background: #b42323; border-color: #b42323; }
+.primary-button.danger-button:disabled { opacity: 0.5; cursor: not-allowed; }

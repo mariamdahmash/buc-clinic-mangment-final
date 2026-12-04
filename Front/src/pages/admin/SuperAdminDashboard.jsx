@@ -20,12 +20,13 @@ import {
   Power,
   RefreshCw,
   Search,
+  Trash2,
   SlidersHorizontal,
   Upload,
   X,
 } from "lucide-react";
 import AdminShell from "../../components/admin/AdminShell";
-import { createClinic, getClinics, updateClinic } from "../../api/adminApi";
+import { createClinic, deleteClinic, getClinics, getDeletePreview, updateClinic } from "../../api/adminApi";
 import { apiRequest } from "../../api/http";
 import { useAuth } from "../../context/AuthContext";
 
@@ -57,6 +58,9 @@ export default function SuperAdminDashboard() {
   const [page, setPage] = useState(1);
   const [form, setForm] = useState(emptyForm);
   const [editTarget, setEditTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteInfo, setDeleteInfo] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
   const [editForm, setEditForm] = useState({ name: "", phoneNumbers: "", adminName: "", adminNationalId: "", adminPassword: "" });
 
   const load = async () => {
@@ -204,6 +208,37 @@ export default function SuperAdminDashboard() {
       await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openDelete = async (clinic) => {
+    setDeleteTarget(clinic);
+    setDeleteInfo(null);
+    setDeleteError("");
+    try {
+      setDeleteInfo(await getDeletePreview(token, clinic._id));
+    } catch (err) {
+      setDeleteError(err.message);
+    }
+  };
+
+  const closeDelete = () => { if (!saving) setDeleteTarget(null); };
+
+  const submitDelete = async (event) => {
+    event.preventDefault();
+    if (!deleteTarget) return;
+    setSaving(true);
+    setDeleteError("");
+    try {
+      await deleteClinic(token, deleteTarget._id);
+      const name = deleteTarget.name;
+      setDeleteTarget(null);
+      setNotice(`تم حذف عيادة "${name}" وكل بياناتها نهائيًا.`);
+      await load();
+    } catch (err) {
+      setDeleteError(err.message);
     } finally {
       setSaving(false);
     }
@@ -425,6 +460,16 @@ export default function SuperAdminDashboard() {
                               >
                                 <Power size={17} />
                               </button>
+                              <button
+                                className="super-icon-action delete"
+                                type="button"
+                                disabled={saving}
+                                onClick={() => openDelete(clinic)}
+                                aria-label={`حذف ${clinic.name} نهائيًا`}
+                                title="حذف العيادة نهائيًا"
+                              >
+                                <Trash2 size={17} />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -582,6 +627,44 @@ export default function SuperAdminDashboard() {
                 <button type="button" className="secondary-button" onClick={() => setEditTarget(null)} disabled={saving}>إلغاء</button>
                 <button className="primary-button" disabled={saving}>
                   {saving ? "جارٍ الحفظ..." : "حفظ التعديلات"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {deleteTarget && (
+        <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDelete(); }}>
+          <div className="admin-modal" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="delete-clinic-title">
+            <div className="modal-heading">
+              <div>
+                <span className="eyebrow">DELETE CLINIC</span>
+                <h2 id="delete-clinic-title">حذف العيادة نهائيًا</h2>
+                <p>الحذف نهائي ومفيش رجوع فيه. لو عايز بس توقف العيادة استخدم زرار التعطيل.</p>
+              </div>
+              <button className="icon-button" type="button" onClick={closeDelete} disabled={saving} aria-label="إغلاق"><X /></button>
+            </div>
+            <form className="admin-form modal-form" onSubmit={submitDelete}>
+              <div className="delete-clinic-summary">
+                <strong>هيتحذف مع العيادة "{deleteTarget.name}":</strong>
+                {deleteInfo ? (
+                  <ul>
+                    <li>حساب مدير العيادة: {deleteInfo.counts.admins}</li>
+                    <li>التخصصات: {deleteInfo.counts.specialties}</li>
+                    <li>الدكاترة: {deleteInfo.counts.doctors}</li>
+                    <li>مجموعات الخدمات: {deleteInfo.counts.serviceGroups} والخدمات: {deleteInfo.counts.services}</li>
+                    <li>جداول العمل: {deleteInfo.counts.schedules}</li>
+                    <li>الحجوزات: {deleteInfo.counts.bookings}</li>
+                  </ul>
+                ) : (
+                  !deleteError && <p>جارٍ تحميل التفاصيل...</p>
+                )}
+              </div>
+              {deleteError && <div className="form-error" role="alert">{deleteError}</div>}
+              <div className="modal-actions">
+                <button type="button" className="secondary-button" onClick={closeDelete} disabled={saving}>إلغاء</button>
+                <button className="primary-button danger-button" disabled={saving || !deleteInfo}>
+                  {saving ? "جارٍ الحذف..." : "حذف نهائي"}
                 </button>
               </div>
             </form>
