@@ -6993,3 +6993,66 @@ button:disabled {
     display: none;
   }
 }
+
+/* Mobile: stop wide tables from stretching the whole page; show service rows as cards */
+.clinic-resource-page > *,
+.specialty-table-panel,
+.admin-content {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .service-table {
+    min-width: 0;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .service-table thead {
+    display: none;
+  }
+  .service-table,
+  .service-table tbody {
+    display: block;
+  }
+  .service-table tbody tr:not(.specialty-delete-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name actions" "spec price";
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px;
+  }
+  .service-table td {
+    display: block;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+  }
+  .service-table td:nth-child(1) {
+    display: none;
+  }
+  .service-table td:nth-child(2) {
+    grid-area: name;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .service-table td:nth-child(2) strong {
+    font-size: 14px;
+  }
+  .service-table td:nth-child(3) {
+    grid-area: spec;
+    font-size: 12px;
+  }
+  .service-table td:nth-child(4) {
+    grid-area: price;
+    text-align: left;
+  }
+  .service-table td:nth-child(4) .service-price-cell {
+    font-size: 14px;
+  }
+  .service-table td:nth-child(5) {
+    grid-area: actions;
+  }
+  .service-table .specialty-delete-row td {
+    display: block;
+  }
+}
