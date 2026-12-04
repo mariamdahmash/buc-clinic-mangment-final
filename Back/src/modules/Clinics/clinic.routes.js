@@ -7,7 +7,7 @@ router.get('/clinics', protect, authorize('superadmin'), controller.getAllClinic
 router.post('/clinics', protect, authorize('superadmin'), express.json({ limit: '512kb' }), controller.createClinic);
 router.patch('/clinics/:id', protect, authorize('superadmin'), controller.updateClinic);
 router.get('/clinics/:id/delete-preview', protect, authorize('superadmin'), controller.deletePreview);
-router.delete('/clinics/:id', protect, authorize('superadmin'), limit(10), express.json({ limit: '4kb' }), controller.deleteClinic);
+router.delete('/clinics/:id', protect, authorize('superadmin'), limit(10), controller.deleteClinic);
 router.patch('/clinics/:id/status', protect, authorize('superadmin'), controller.setStatus);
 router.get('/clinic/me', protect, authorize('clinicadmin'), controller.getMyClinic);
 router.patch('/clinic/me/logo', protect, authorize('clinicadmin'), express.json({ limit: '512kb' }), controller.setMyLogo);

@@ -36,23 +36,22 @@ after(async () => { await mongoose.disconnect(); await db?.stop(); });
 
 const seed = (cid) => Promise.all(['specialties', 'doctors', 'services', 'serviceGroups', 'schedules', 'bookings'].map(k => M[k].collection.insertOne({ clinicId: new mongoose.Types.ObjectId(cid), email: `${k}-${new mongoose.Types.ObjectId()}@x.test`, slug: `s-${new mongoose.Types.ObjectId()}`, bookingNumber: `${new mongoose.Types.ObjectId()}` })));
 
-test('delete clinic: preview shows counts, wrong password and wrong roles change nothing', async () => {
+test('delete clinic: preview shows counts, and wrong roles or bad ids change nothing', async () => {
   await seed(clinic.id); await seed(clinic.id); await seed(other.id);
   const prev = await request(app).get(`/api/v1/clinics/${clinic.id}/delete-preview`).set(auth(superToken));
   assert.equal(prev.status, 200);
   assert.equal(prev.body.data.counts.doctors, 2);
   assert.equal(prev.body.data.counts.admins, 1);
   assert.equal((await request(app).get(`/api/v1/clinics/${clinic.id}/delete-preview`).set(auth(adminToken))).status, 403);
-  assert.equal((await del('/clinics/' + clinic.id, { password: 'wrong-password-123' }, superToken)).status, 400);
-  assert.equal((await del('/clinics/' + clinic.id, { password: OLD }, adminToken)).status, 403);
-  assert.equal((await request(app).delete('/api/v1/clinics/' + clinic.id).send({ password: OLD })).status, 401);
-  assert.equal((await del('/clinics/' + clinic.id, {}, superToken)).status, 400);
+  assert.equal((await del('/clinics/not-an-id', undefined, superToken)).status, 400);
+  assert.equal((await del('/clinics/' + clinic.id, undefined, adminToken)).status, 403);
+  assert.equal((await request(app).delete('/api/v1/clinics/' + clinic.id)).status, 401);
   assert.ok(await M.Clinic.findById(clinic.id));
   assert.equal(await M.doctors.countDocuments({ clinicId: clinic.id }), 2);
 });
 
 test('delete clinic: removes the clinic, its admin and all its data, and nothing else', async () => {
-  const res = await del('/clinics/' + clinic.id, { password: OLD }, superToken);
+  const res = await del('/clinics/' + clinic.id, undefined, superToken);
   assert.equal(res.status, 200);
   assert.equal(res.body.data.deleted.doctors, 2);
   assert.equal(await M.Clinic.findById(clinic.id), null);
@@ -67,5 +66,5 @@ test('delete clinic: removes the clinic, its admin and all its data, and nothing
   assert.equal(await M.bookings.countDocuments({ clinicId: other.id }), 1);
   assert.equal(await M.User.countDocuments({ clinicId: other.id }), 1);
   assert.ok(await M.User.findById(root.id));
-  assert.equal((await del('/clinics/' + clinic.id, { password: OLD }, superToken)).status, 404);
+  assert.equal((await del('/clinics/' + clinic.id, undefined, superToken)).status, 404);
 });

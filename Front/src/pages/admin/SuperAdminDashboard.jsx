@@ -60,8 +60,6 @@ export default function SuperAdminDashboard() {
   const [editTarget, setEditTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteInfo, setDeleteInfo] = useState(null);
-  const [deleteName, setDeleteName] = useState("");
-  const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [editForm, setEditForm] = useState({ name: "", phoneNumbers: "", adminName: "", adminNationalId: "", adminPassword: "" });
 
@@ -218,8 +216,6 @@ export default function SuperAdminDashboard() {
   const openDelete = async (clinic) => {
     setDeleteTarget(clinic);
     setDeleteInfo(null);
-    setDeleteName("");
-    setDeletePassword("");
     setDeleteError("");
     try {
       setDeleteInfo(await getDeletePreview(token, clinic._id));
@@ -236,7 +232,7 @@ export default function SuperAdminDashboard() {
     setSaving(true);
     setDeleteError("");
     try {
-      await deleteClinic(token, deleteTarget._id, { password: deletePassword });
+      await deleteClinic(token, deleteTarget._id);
       const name = deleteTarget.name;
       setDeleteTarget(null);
       setNotice(`تم حذف عيادة "${name}" وكل بياناتها نهائيًا.`);
@@ -664,14 +660,10 @@ export default function SuperAdminDashboard() {
                   !deleteError && <p>جارٍ تحميل التفاصيل...</p>
                 )}
               </div>
-              <div className="form-grid">
-                <Field label="اكتب اسم العيادة للتأكيد" value={deleteName} onChange={setDeleteName} placeholder={deleteTarget.name} required />
-                <Field label="كلمة مرور المدير العام" type="password" value={deletePassword} onChange={setDeletePassword} required />
-              </div>
               {deleteError && <div className="form-error" role="alert">{deleteError}</div>}
               <div className="modal-actions">
                 <button type="button" className="secondary-button" onClick={closeDelete} disabled={saving}>إلغاء</button>
-                <button className="primary-button danger-button" disabled={saving || !deleteInfo || deleteName.trim() !== deleteTarget.name.trim() || !deletePassword}>
+                <button className="primary-button danger-button" disabled={saving || !deleteInfo}>
                   {saving ? "جارٍ الحذف..." : "حذف نهائي"}
                 </button>
               </div>

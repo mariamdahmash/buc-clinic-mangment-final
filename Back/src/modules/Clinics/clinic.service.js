@@ -144,9 +144,7 @@ async function getDeletePreview(clinicId) {
 }
 
 // Permanent delete. Related data goes first and the clinic last, so a failure midway can simply be retried.
-async function deleteClinic(clinicId, superAdminId, password) {
-  const root = await User.findById(superAdminId).select("+password");
-  if (!root || !(await bcrypt.compare(password, root.password))) fail("كلمة المرور غير صحيحة", 400);
+async function deleteClinic(clinicId) {
   const clinic = await Clinic.findById(clinicId).select("name");
   if (!clinic) fail("العيادة غير موجودة", 404);
   const deleted = {};
