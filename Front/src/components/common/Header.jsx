@@ -16,7 +16,6 @@ export default function Header({ clinic }) {
     <header className="public-header" dir="rtl">
       <a href="#home" className="public-brand" aria-label={clinic?.name || 'BUC Clinic Management'}>
         <img src={logo} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
-        <span><b>BUC</b><small>Clinic Management</small></span>
       </a>
       <nav className="public-nav" aria-label="التنقل الرئيسي">
         {links.map(({ label, href, icon: Icon, active }) => <a key={href} href={href} className={active ? 'is-active' : ''}><Icon size={17} />{label}</a>)}

@@ -3957,7 +3957,7 @@ button:disabled {
     font-size: 15px;
   }
   .login-submit--reference {
-    min-height: 56px;
+    min-height: 52px;
     font-size: 18px;
   }
 }
@@ -5185,10 +5185,12 @@ button:disabled {
   justify-self: end;
   color: #104d7d;
   direction: ltr;
+  position: relative;
+  left: 14px;
 }
 .public-brand img {
-  width: 45px;
-  height: 45px;
+  width: 52px;
+  height: 56px;
   object-fit: contain;
   border-radius: 50%;
 }
@@ -5955,8 +5957,8 @@ button:disabled {
     padding: 7px 15px;
   }
   .public-brand img {
-    width: 39px;
-    height: 39px;
+    width: 48px;
+    height: 48px;
   }
   .public-brand b {
     font-size: 22px;
