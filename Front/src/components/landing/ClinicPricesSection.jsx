@@ -37,7 +37,7 @@ export default function ClinicPricesSection({ serviceGroups = [], clinic: clinic
       <div className="landing-section-heading"><div><span>رعاية متكاملة</span><h2>خدمات المركز</h2><p>اضغط على المجموعة لعرض خدماتها وأسعارها.</p></div></div>
       <div className="landing-prices-grid">
         {groups.map((item) => <button type="button" key={item.id} className="landing-prices-chip" onClick={() => choose(item.id)}><b>{item.name}</b></button>)}
-        <a className="landing-prices-chip" href={labInquiryHref()} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}><b>التحاليل</b></a>
+        <a className="landing-prices-chip" href={labInquiryHref()} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}><b>التحاليل الطبية</b></a>
       </div>
       {clinic && createPortal(<div className="landing-prices-overlay" dir="rtl" onClick={close}>
         <div className="landing-prices-modal" role="dialog" aria-modal="true" aria-label={clinic.name} onClick={(event) => event.stopPropagation()}>
