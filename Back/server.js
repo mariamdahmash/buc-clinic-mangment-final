@@ -33,6 +33,22 @@ const startServer = async () => {
     } catch (error) {
       console.error('Doctor email index setup skipped:', error.message);
     }
+    // الحجز بدون ميعاد: الفهرس الفريد القديم (scheduleId + startTime) كان يمنع أكثر من
+    // حجز بدون فترة زمنية، فنستبدله بفهرس فريد جزئي يتجاهل الحجوزات التي بلا فترة.
+    // mongoose يرفض إنشاء فهرس بنفس الاسم بمواصفات مختلفة، فنحذف القديم أولًا.
+    try {
+      const bookingIndexes = await Booking.collection.indexes();
+      const legacySlotIndex = bookingIndexes.find(
+        (index) => index.key && index.key.scheduleId === 1 && index.key.startTime === 1
+          && index.partialFilterExpression && !index.partialFilterExpression.scheduleId,
+      );
+      if (legacySlotIndex) {
+        await Booking.collection.dropIndex(legacySlotIndex.name);
+        console.log('Dropped legacy unique index on booking slot');
+      }
+    } catch (error) {
+      console.error('Booking slot index setup skipped:', error.message);
+    }
     await Promise.all(Object.values(require('./config/models')).map(model => model.init()));
     const clinics = await Clinic.find().select('+bookingSequence _id');
     await Promise.all(clinics.map(async (clinic) => {
