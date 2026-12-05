@@ -9,7 +9,7 @@ export default function Footer({ clinic }) {
 
   return (
     <footer className="border-t border-slate-100 bg-slate-50">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-8 text-center sm:px-6 md:flex-row md:items-center md:justify-between md:text-start lg:px-8">
         <div className="flex items-center gap-3">
           {clinic?.logo && (
             <img
@@ -34,7 +34,7 @@ export default function Footer({ clinic }) {
           href={`https://wa.me/${COMPLAINTS_WHATSAPP}?text=${encodeURIComponent(COMPLAINTS_TEXT)}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-brand-950 px-4 py-2 font-bold text-white transition hover:bg-brand-900"
+          className="inline-flex items-center gap-2 font-bold text-white transition hover:text-brand-100"
         >
           <MessageCircle size={18} /> الشكوى والمقترحات
         </a>
