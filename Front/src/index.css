@@ -6733,15 +6733,17 @@ button:disabled {
 }
 .landing-prices-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
 }
 .landing-prices-chip {
   display: grid;
+  align-content: center;
   gap: 4px;
-  padding: 14px 12px;
+  min-height: 108px;
+  padding: 26px 18px;
   border: 1px solid #dce8f2;
-  border-radius: 14px;
+  border-radius: 16px;
   background: linear-gradient(145deg, #fff, #f4faff);
   color: #1a3d5d;
   cursor: pointer;
@@ -6754,7 +6756,8 @@ button:disabled {
   box-shadow: 0 9px 22px #123f6014;
 }
 .landing-prices-chip b {
-  font-size: 13px;
+  font-size: 18px;
+  line-height: 1.5;
   font-weight: 900;
 }
 .landing-prices-chip small {
@@ -7124,11 +7127,11 @@ button:disabled {
   }
   .landing-prices-chip {
     align-content: center;
-    min-height: 74px;
-    padding: 12px 8px;
+    min-height: 98px;
+    padding: 18px 10px;
   }
   .landing-prices-chip b {
-    font-size: 12.5px;
+    font-size: 15.5px;
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
