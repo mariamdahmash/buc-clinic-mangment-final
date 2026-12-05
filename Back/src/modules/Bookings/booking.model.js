@@ -20,7 +20,11 @@ const bookingSchema = new mongoose.Schema(
 );
 bookingSchema.index(
   { scheduleId: 1, startTime: 1 },
-  { unique: true, partialFilterExpression: { isActive: true, scheduleId: { $exists: true } } },
+  {
+    name: 'scheduleId_1_startTime_1_dated',
+    unique: true,
+    partialFilterExpression: { isActive: true, scheduleId: { $exists: true } },
+  },
 );
 bookingSchema.index(
   { clinicId: 1, bookingNumber: 1 },
