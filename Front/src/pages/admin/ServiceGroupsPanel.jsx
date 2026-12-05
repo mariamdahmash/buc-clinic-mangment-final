@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Layers3, Pencil, Plus, Power, Trash2, X } from "lucide-react";
+import { ArrowRight, Layers3, Link2, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 
 const hasPrice = (value) => value !== null && value !== undefined && value !== "";
@@ -17,6 +17,8 @@ export default function ServiceGroupsPanel() {
   const [busy, setBusy] = useState(false);
   const [groupForm, setGroupForm] = useState(null); // { id?, name }
   const [itemForm, setItemForm] = useState(null); // { id?, name, price }
+  const [linkForm, setLinkForm] = useState(null); // { specialtyId } - ربط كل خدمات المجموعة بتخصص واحد
+  const [notice, setNotice] = useState("");
   const [confirm, setConfirm] = useState(null); // { type: 'group'|'item', id, label }
 
   const open = groups.find((group) => group._id === openId);
@@ -42,6 +44,18 @@ export default function ServiceGroupsPanel() {
     const base = `/service-groups/${openId}/items`;
     const ok = await run(() => request(itemForm.id ? `${base}/${itemForm.id}` : base, { method: itemForm.id ? "PUT" : "POST", body }));
     if (ok) setItemForm(null);
+  }
+
+  async function linkAll(event) {
+    event.preventDefault();
+    if (!linkForm?.specialtyId) return;
+    const specialty = specialties.find((item) => item._id === linkForm.specialtyId);
+    setNotice("");
+    const ok = await run(async () => {
+      const result = await request(`/service-groups/${openId}/link-specialty`, { method: "POST", body: { specialtyId: linkForm.specialtyId } });
+      setNotice(`تم ربط ${result.linked} خدمة من ${result.total} بتخصص ${specialty?.name || ""}.`);
+    });
+    if (ok) setLinkForm(null);
   }
 
   async function toggleGroup(group) {
@@ -85,7 +99,7 @@ export default function ServiceGroupsPanel() {
         </section>
       ) : (
         <section className="specialty-table-panel">
-          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}{open.isActive === false ? " · معطّلة" : ""}</h2></div><div className="specialty-row-actions"><button type="button" className={`secondary-button ${open.isActive === false ? "" : "danger-bg"}`} disabled={busy} onClick={() => toggleGroup(open)}><Power size={16} /> {open.isActive === false ? "تفعيل المجموعة" : "تعطيل المجموعة"}</button><button className="primary-button specialty-add-button" disabled={busy} onClick={() => setItemForm({ name: "", price: "", specialtyId: "" })}><Plus size={18} /> إضافة خدمة</button></div></div>
+          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setLinkForm(null); setNotice(""); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}{open.isActive === false ? " · معطّلة" : ""}</h2></div><div className="specialty-row-actions"><button type="button" className={`secondary-button ${open.isActive === false ? "" : "danger-bg"}`} disabled={busy} onClick={() => toggleGroup(open)}><Power size={16} /> {open.isActive === false ? "تفعيل المجموعة" : "تعطيل المجموعة"}</button><button type="button" className="secondary-button" disabled={busy || open.items.length === 0} onClick={() => { setItemForm(null); setLinkForm({ specialtyId: "" }); setNotice(""); }}><Link2 size={16} /> ربط كل الخدمات بتخصص</button><button className="primary-button specialty-add-button" disabled={busy} onClick={() => { setLinkForm(null); setNotice(""); setItemForm({ name: "", price: "", specialtyId: "" }); }}><Plus size={18} /> إضافة خدمة</button></div></div>
           {itemForm && (
             <form className="service-group-item-form" onSubmit={saveItem}>
               <label className="field-label">اسم الخدمة <i>*</i><input required value={itemForm.name} onChange={(event) => setItemForm({ ...itemForm, name: event.target.value })} placeholder="مثال: سونار حمل" /></label>
@@ -95,6 +109,15 @@ export default function ServiceGroupsPanel() {
               </label>
               <div className="specialty-editor-actions"><button type="button" className="secondary-button" onClick={() => setItemForm(null)}><X size={15} /> إلغاء</button><button className="primary-button" disabled={busy}>{busy ? "جارٍ الحفظ..." : itemForm.id ? "حفظ التعديل" : "إضافة"}</button></div>
             </form>)}
+          {linkForm && (
+            <form className="service-group-item-form" onSubmit={linkAll}>
+              <label className="field-label">التخصص اللي هتتربط بيه كل خدمات المجموعة <i>*</i>
+                <select required value={linkForm.specialtyId} onChange={(event) => setLinkForm({ specialtyId: event.target.value })}><option value="">اختاري التخصص</option>{specialties.map((specialty) => <option key={specialty._id} value={specialty._id}>{specialty.name}</option>)}</select>
+              </label>
+              <p>هيتربط {open.items.length} خدمة في «{open.name}» بالتخصص المختار، وأي خدمة ليها تخصص تاني هيتغيّر.</p>
+              <div className="specialty-editor-actions"><button type="button" className="secondary-button" onClick={() => setLinkForm(null)}><X size={15} /> إلغاء</button><button className="primary-button" disabled={busy || !linkForm.specialtyId}>{busy ? "جارٍ الربط..." : "ربط الكل"}</button></div>
+            </form>)}
+          {notice && <div className="form-success" role="status">{notice}</div>}
           {open.items.length === 0 ? <div className="specialty-empty-state"><h3>لسه مفيش خدمات في المجموعة</h3><p>اضغطي «إضافة خدمة».</p></div>
             : <div className="service-table-wrap"><table className="service-table"><thead><tr><th>#</th><th>الخدمة</th><th>التخصص</th><th>السعر</th><th>الإجراءات</th></tr></thead><tbody>
               {open.items.map((item, index) => {
