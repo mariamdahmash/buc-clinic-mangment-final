@@ -84,11 +84,11 @@ export default function SpecialtyPage() {
         <div><small>{data.clinic.name}</small><h1>{specialty.name}</h1><p>{specialty.description || 'فحوصات واستشارات متخصصة.'}</p></div>
         <ul><li><b>{doctors.length}</b> طبيب</li><li><b>{serviceCount}</b> خدمة</li></ul>
       </section>
-      {phone && <div className="specialty-toggle-wrap"><Toggle icon={UsersRound} title="أطباء التخصص" count={`${doctors.length} طبيب`} open={openDoctors} onClick={() => setOpenDoctors((value) => !value)} controls="specialty-doctors" /></div>}
-      {(!phone || openDoctors) && <DoctorsSection id="specialty-doctors" doctors={doctors} hideHeading={phone} heading="أطباء التخصص" subtitle={`الأطباء المرتبطون بتخصص ${specialty.name}.`} showLink={false} emptyText="لا يوجد أطباء مرتبطون بهذا التخصص حاليًا." />}
-      {phone && <div className="specialty-toggle-wrap"><Toggle icon={Layers3} title="خدمات التخصص" count={`${serviceCount} خدمة`} open={openServices} onClick={() => setOpenServices((value) => !value)} controls="specialty-services" /></div>}
+      {phone && <div className="specialty-toggle-wrap"><Toggle icon={UsersRound} title="الفريق الطبي" count={`${doctors.length} طبيب`} open={openDoctors} onClick={() => setOpenDoctors((value) => !value)} controls="specialty-doctors" /></div>}
+      {(!phone || openDoctors) && <DoctorsSection id="specialty-doctors" doctors={doctors} hideHeading={phone} heading="الفريق الطبي" subtitle={`الأطباء المرتبطون بتخصص ${specialty.name}.`} showLink={false} emptyText="لا يوجد أطباء مرتبطون بهذا التخصص حاليًا." />}
+      {phone && <div className="specialty-toggle-wrap"><Toggle icon={Layers3} title="خدمات العيادة" count={`${serviceCount} خدمة`} open={openServices} onClick={() => setOpenServices((value) => !value)} controls="specialty-services" /></div>}
       {(!phone || openServices) && <section id="specialty-services" className="specialty-services" dir="rtl">
-        {!phone && <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات التخصص</h2><p>الخدمات المرتبطة بتخصص {specialty.name}.</p></div></div>}
+        {!phone && <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات العيادة</h2><p>الخدمات المرتبطة بتخصص {specialty.name}.</p></div></div>}
         {groups.length ? <div className="specialty-services-grid">{groups.map((group) => <article key={group.id} className="specialty-services-card">
           <h3>{group.name}<small>{group.items.length} خدمة</small></h3>
           <ul>{group.items.map((item, index) => <li key={item._id || index}><span>{item.name}</span><b>{Number(item.price) > 0 ? formatPrice(item.price) : (inquiryHref(data.clinic, item.name) ? <a href={inquiryHref(data.clinic, item.name)} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>اتصل للاستعلام</a> : 'اتصل للاستعلام')}</b></li>)}</ul>
