@@ -7246,3 +7246,8 @@ button:disabled {
   .specialty-page .public-booking-link { display: none; }
   .specialty-back-link { padding: 8px 12px; font-size: 12px; }
 }
+.specialty-services-card:only-child { grid-column: 1 / -1; }
+@media (min-width: 761px) {
+  .specialty-services-card:only-child ul { column-count: 2; column-gap: 36px; }
+  .specialty-services-card:only-child li { break-inside: avoid; }
+}
