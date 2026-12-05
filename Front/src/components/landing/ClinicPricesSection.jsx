@@ -44,7 +44,7 @@ export default function ClinicPricesSection({ serviceGroups = [] }) {
           <ul>
             {shown.map((service, index) => <li key={service._id || index}>
               <span>{service.name}</span>
-              <b>{service.price > 0 ? formatPrice(service.price) : 'اتصل للاستعلام'}</b>
+              <b>{Number(service.price) > 0 ? formatPrice(service.price) : 'اتصل للاستعلام'}</b>
             </li>)}
             {!shown.length && <li className="landing-prices-none">لا توجد نتائج.</li>}
           </ul>

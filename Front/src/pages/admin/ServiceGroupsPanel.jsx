@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ArrowRight, Layers3, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 
-const money = (value) => `${new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه`;
+const hasPrice = (value) => value !== null && value !== undefined && value !== "";
+const money = (value) => (hasPrice(value) ? `${new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه` : "—");
 
 // Service groups panel inside the Services page: she creates a group (e.g. "خدمات عيادات النساء"), opens it, and adds rows of name + price.
 export default function ServiceGroupsPanel() {
@@ -37,7 +38,7 @@ export default function ServiceGroupsPanel() {
 
   async function saveItem(event) {
     event.preventDefault();
-    const body = { name: itemForm.name.trim(), price: Number(itemForm.price), specialtyId: itemForm.specialtyId || null };
+    const body = { name: itemForm.name.trim(), price: itemForm.price === "" ? null : Number(itemForm.price), specialtyId: itemForm.specialtyId || null };
     const base = `/service-groups/${openId}/items`;
     const ok = await run(() => request(itemForm.id ? `${base}/${itemForm.id}` : base, { method: itemForm.id ? "PUT" : "POST", body }));
     if (ok) setItemForm(null);
@@ -88,7 +89,7 @@ export default function ServiceGroupsPanel() {
           {itemForm && (
             <form className="service-group-item-form" onSubmit={saveItem}>
               <label className="field-label">اسم الخدمة <i>*</i><input required value={itemForm.name} onChange={(event) => setItemForm({ ...itemForm, name: event.target.value })} placeholder="مثال: سونار حمل" /></label>
-              <label className="field-label">السعر بالجنيه <i>*</i><input required type="number" min={0} max={1000000} step="0.01" value={itemForm.price} onChange={(event) => setItemForm({ ...itemForm, price: event.target.value })} /></label>
+              <label className="field-label">السعر بالجنيه (اختياري)<input type="number" min={0} max={1000000} step="0.01" value={itemForm.price} onChange={(event) => setItemForm({ ...itemForm, price: event.target.value })} placeholder="اتركيه فاضي لو السعر مش معلن" /></label>
               <label className="field-label">التخصص (اختياري)
                 <select value={itemForm.specialtyId} onChange={(event) => setItemForm({ ...itemForm, specialtyId: event.target.value })}><option value="">بدون تخصص</option>{specialties.map((specialty) => <option key={specialty._id} value={specialty._id}>{specialty.name}</option>)}</select>
               </label>
@@ -102,7 +103,7 @@ export default function ServiceGroupsPanel() {
                 <tr key={item._id} className={off ? "is-off" : ""}><td className="specialty-row-index">{index + 1}</td><td><strong>{item.name}</strong>{off && <span className="service-off-tag">معطّلة</span>}</td><td>{specialtyName(item.specialtyId) || "—"}</td><td><strong className="service-price-cell">{money(item.price)}</strong></td>
                   <td><div className="specialty-row-actions">
                     <button type="button" className={`specialty-action ${off ? "activate" : "pause"}`} disabled={busy} aria-label={off ? `تفعيل ${item.name}` : `تعطيل ${item.name}`} title={off ? "تفعيل الخدمة" : "تعطيل الخدمة"} onClick={() => toggleItem(item)}><Power size={16} /></button>
-                    <button type="button" className="specialty-action edit" aria-label={`تعديل ${item.name}`} onClick={() => setItemForm({ id: item._id, name: item.name, price: item.price, specialtyId: item.specialtyId || "" })}><Pencil size={16} /></button>
+                    <button type="button" className="specialty-action edit" aria-label={`تعديل ${item.name}`} onClick={() => setItemForm({ id: item._id, name: item.name, price: hasPrice(item.price) ? item.price : "", specialtyId: item.specialtyId || "" })}><Pencil size={16} /></button>
                     <button type="button" className="specialty-action delete" aria-label={`حذف ${item.name}`} onClick={() => setConfirm({ type: "item", id: item._id, label: item.name })}><Trash2 size={16} /></button>
                   </div></td></tr>);
               })}

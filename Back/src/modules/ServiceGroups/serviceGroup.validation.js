@@ -1,6 +1,11 @@
 const { z, text, id } = require('../../utils/validation');
 
 const group = z.object({ name: text, isActive: z.boolean().optional() }).strict();
-const item = z.object({ name: text, price: z.number().min(0).max(1000000), specialtyId: id.nullable().optional(), isActive: z.boolean().optional() }).strict();
+// السعر اختياري: الفراغ أو غيابه يعني بدون سعر، وأي رقم مكتوب يجب أن يكون صحيحًا
+const price = z.preprocess(
+  (value) => (value === '' || value === undefined || value === null ? null : value),
+  z.number().min(0).max(1000000).nullable(),
+);
+const item = z.object({ name: text, price, specialtyId: id.nullable().optional(), isActive: z.boolean().optional() }).strict();
 
 module.exports = { group, item, groupUpdate: group.partial().refine(v => Object.keys(v).length > 0), itemUpdate: item.partial().refine(v => Object.keys(v).length > 0) };
