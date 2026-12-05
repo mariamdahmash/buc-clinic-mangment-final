@@ -11,7 +11,8 @@ const remove = async (req, res) => send(res, await service.remove(req.user.clini
 const addItem = async (req, res) => send(res, await service.addItem(req.user.clinicId, id.parse(req.params.id), v.item.parse(req.body)), 201);
 const updateItem = async (req, res) => send(res, await service.updateItem(req.user.clinicId, id.parse(req.params.id), id.parse(req.params.itemId), v.itemUpdate.parse(req.body)));
 const removeItem = async (req, res) => send(res, await service.removeItem(req.user.clinicId, id.parse(req.params.id), id.parse(req.params.itemId)));
+const linkSpecialty = async (req, res) => send(res, await service.linkSpecialty(req.user.clinicId, id.parse(req.params.id), v.linkSpecialty.parse(req.body).specialtyId));
 const setStatus = async (req, res) => send(res, await service.setStatus(req.user.clinicId, id.parse(req.params.id), status.parse(req.body).isActive));
 const setItemStatus = async (req, res) => send(res, await service.setItemStatus(req.user.clinicId, id.parse(req.params.id), id.parse(req.params.itemId), status.parse(req.body).isActive));
 
-module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, setStatus, setItemStatus };
+module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, linkSpecialty, setStatus, setItemStatus };

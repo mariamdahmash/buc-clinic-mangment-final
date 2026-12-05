@@ -8,4 +8,7 @@ const price = z.preprocess(
 );
 const item = z.object({ name: text, price, specialtyId: id.nullable().optional(), isActive: z.boolean().optional() }).strict();
 
-module.exports = { group, item, groupUpdate: group.partial().refine(v => Object.keys(v).length > 0), itemUpdate: item.partial().refine(v => Object.keys(v).length > 0) };
+// ربط كل خدمات المجموعة بتخصص واحد من قائمة تخصصات العيادة
+const linkSpecialty = z.object({ specialtyId: id }).strict();
+
+module.exports = { group, item, linkSpecialty, groupUpdate: group.partial().refine(v => Object.keys(v).length > 0), itemUpdate: item.partial().refine(v => Object.keys(v).length > 0) };

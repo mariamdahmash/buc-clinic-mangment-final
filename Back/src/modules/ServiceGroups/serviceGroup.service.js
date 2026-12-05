@@ -51,6 +51,19 @@ async function removeItem(clinicId, groupId, itemId) {
   return group.save();
 }
 
+// ربط كل الخدمات في المجموعة بتخصص واحد، وإرجاع عدد اللي اتغيّر فعلاً
+async function linkSpecialty(clinicId, groupId, specialtyId) {
+  const group = await findOwned(clinicId, groupId);
+  await checkSpecialty(clinicId, { specialtyId });
+  let linked = 0;
+  group.items.forEach((item) => {
+    if (String(item.specialtyId || '') !== String(specialtyId)) linked += 1;
+    item.specialtyId = specialtyId;
+  });
+  await group.save();
+  return { group, linked, total: group.items.length };
+}
+
 async function setStatus(clinicId, groupId, isActive) {
   const group = await findOwned(clinicId, groupId);
   group.isActive = isActive;
@@ -65,4 +78,4 @@ async function setItemStatus(clinicId, groupId, itemId, isActive) {
   return group.save();
 }
 
-module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, setStatus, setItemStatus };
+module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, linkSpecialty, setStatus, setItemStatus };

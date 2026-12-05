@@ -6,6 +6,7 @@ router.use(protect, authorize('clinicadmin'));
 router.get('/', controller.getAll);
 router.post('/', controller.create);
 router.put('/:id', controller.update);
+router.post('/:id/link-specialty', controller.linkSpecialty);
 router.patch('/:id/status', controller.setStatus);
 router.delete('/:id', controller.remove);
 router.post('/:id/items', controller.addItem);
