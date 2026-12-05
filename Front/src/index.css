@@ -7107,7 +7107,11 @@ button:disabled {
 .primary-button.danger-button { background: #b42323; border-color: #b42323; }
 .primary-button.danger-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Badr hero: the banner is shown whole (its text and phone numbers are part of the image), the copy and booking form sit under it. */
-.landing-hero--badr .landing-hero__banner { display: block; width: 100%; height: auto; }
-.landing-hero--badr .landing-hero__copy h1 { display: none; }
-.landing-hero--badr .landing-hero__inner { padding-top: 28px; min-height: 0; }
+/* Badr hero: same layout as the other clinics, banner as the background under the blue gradient, intro text removed. */
+.landing-hero--badr .landing-hero__image {
+  background-image:
+    linear-gradient(90deg, rgba(7, 82, 130, 0.08), rgba(8, 80, 127, 0.42) 43%, rgba(2, 52, 91, 0.7)),
+    url("/badr-hero.webp");
+  background-position: center;
+}
+.landing-hero--badr .landing-hero__copy > * { display: none; }
