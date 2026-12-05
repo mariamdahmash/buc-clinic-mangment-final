@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HeartPulse, RefreshCw, Stethoscope, ArrowRight, CalendarDays } from 'lucide-react';
+import { HeartPulse, RefreshCw, Stethoscope, ArrowRight, CalendarDays, ChevronDown, UsersRound, Layers3 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchClinicDataBySlug } from '../api/publicApi';
 import DoctorsSection from '../components/landing/DoctorsSection';
@@ -8,12 +8,39 @@ import Footer from '../components/common/Footer';
 const formatPrice = (value) => `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه`;
 const sameId = (a, b) => String(a?._id || a || '') === String(b?._id || b || '');
 
+// Phones: doctors and services start collapsed and open on tap.
+function useIsPhone() {
+  const query = '(max-width: 560px)';
+  const read = () => typeof window !== 'undefined' && window.matchMedia(query).matches;
+  const [phone, setPhone] = useState(read);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setPhone(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return phone;
+}
+
+function Toggle({ icon: Icon, title, count, open, onClick, controls }) {
+  return <button type="button" className={`specialty-toggle${open ? ' is-open' : ''}`} onClick={onClick} aria-expanded={open} aria-controls={controls}>
+    <span className="specialty-toggle__icon"><Icon size={20} /></span>
+    <span className="specialty-toggle__text"><b>{title}</b><small>{count}</small></span>
+    <span className="specialty-toggle__hint">{open ? 'إخفاء' : 'اضغط للعرض'}</span>
+    <ChevronDown size={20} className="specialty-toggle__chevron" />
+  </button>;
+}
+
 // One specialty: its doctors and the services linked to it.
 export default function SpecialtyPage() {
   const { slug, specialtyId } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const phone = useIsPhone();
+  const [openDoctors, setOpenDoctors] = useState(false);
+  const [openServices, setOpenServices] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,14 +83,16 @@ export default function SpecialtyPage() {
         <div><small>{data.clinic.name}</small><h1>{specialty.name}</h1><p>{specialty.description || 'فحوصات واستشارات متخصصة.'}</p></div>
         <ul><li><b>{doctors.length}</b> طبيب</li><li><b>{serviceCount}</b> خدمة</li></ul>
       </section>
-      <DoctorsSection id="specialty-doctors" doctors={doctors} heading="أطباء التخصص" subtitle={`الأطباء المرتبطون بتخصص ${specialty.name}.`} showLink={false} emptyText="لا يوجد أطباء مرتبطون بهذا التخصص حاليًا." />
-      <section className="specialty-services" dir="rtl">
-        <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات التخصص</h2><p>الخدمات المرتبطة بتخصص {specialty.name}.</p></div></div>
+      {phone && <div className="specialty-toggle-wrap"><Toggle icon={UsersRound} title="أطباء التخصص" count={`${doctors.length} طبيب`} open={openDoctors} onClick={() => setOpenDoctors((value) => !value)} controls="specialty-doctors" /></div>}
+      {(!phone || openDoctors) && <DoctorsSection id="specialty-doctors" doctors={doctors} hideHeading={phone} heading="أطباء التخصص" subtitle={`الأطباء المرتبطون بتخصص ${specialty.name}.`} showLink={false} emptyText="لا يوجد أطباء مرتبطون بهذا التخصص حاليًا." />}
+      {phone && <div className="specialty-toggle-wrap"><Toggle icon={Layers3} title="خدمات التخصص" count={`${serviceCount} خدمة`} open={openServices} onClick={() => setOpenServices((value) => !value)} controls="specialty-services" /></div>}
+      {(!phone || openServices) && <section id="specialty-services" className="specialty-services" dir="rtl">
+        {!phone && <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات التخصص</h2><p>الخدمات المرتبطة بتخصص {specialty.name}.</p></div></div>}
         {groups.length ? <div className="specialty-services-grid">{groups.map((group) => <article key={group.id} className="specialty-services-card">
           <h3>{group.name}<small>{group.items.length} خدمة</small></h3>
           <ul>{group.items.map((item, index) => <li key={item._id || index}><span>{item.name}</span><b>{Number(item.price) > 0 ? formatPrice(item.price) : 'اتصل للاستعلام'}</b></li>)}</ul>
         </article>)}</div> : <div className="landing-empty-line">لا توجد خدمات مرتبطة بهذا التخصص حاليًا.</div>}
-      </section>
+      </section>}
       <div className="specialty-back-wrap"><Link to={back} className="specialty-back-link"><ArrowRight size={17} /> العودة لصفحة العيادة</Link></div>
     </main>
     <Footer clinic={data.clinic} />

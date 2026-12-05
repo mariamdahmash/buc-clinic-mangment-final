@@ -7251,3 +7251,20 @@ button:disabled {
   .specialty-services-card:only-child ul { column-count: 2; column-gap: 36px; }
   .specialty-services-card:only-child li { break-inside: avoid; }
 }
+
+/* Specialty page, phones: collapsible doctors and services. */
+.specialty-toggle-wrap { width: calc(100% - 28px); margin: 14px auto 0; }
+.specialty-toggle {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px 14px; border: 1px solid #cfe3f0; border-radius: 15px;
+  background: linear-gradient(145deg, #fff, #eaf5fc); color: #1a3d5d;
+  box-shadow: 0 5px 15px #1745610d; cursor: pointer; text-align: right; font-family: inherit;
+}
+.specialty-toggle.is-open { border-color: #1380b3; }
+.specialty-toggle__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #d9eefb; color: #0d689c; flex: none; }
+.specialty-toggle__text { display: grid; gap: 2px; flex: 1; }
+.specialty-toggle__text b { font-size: 15px; font-weight: 900; }
+.specialty-toggle__text small { color: #1380b3; font-size: 12px; font-weight: 800; }
+.specialty-toggle__hint { color: #0d689c; font-size: 11px; font-weight: 800; }
+.specialty-toggle__chevron { color: #0d689c; transition: transform 0.2s; flex: none; }
+.specialty-toggle.is-open .specialty-toggle__chevron { transform: rotate(180deg); }
