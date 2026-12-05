@@ -1,4 +1,8 @@
-import { Facebook } from 'lucide-react';
+import { Facebook, MessageCircle } from 'lucide-react';
+
+// Complaints and suggestions go to the foundation's WhatsApp number.
+const COMPLAINTS_WHATSAPP = '201284790999';
+const COMPLAINTS_TEXT = 'مرحبًا، عندي شكوى أو اقتراح بخصوص خدمات العيادة:';
 
 export default function Footer({ clinic }) {
   const currentYear = new Date().getFullYear();
@@ -25,6 +29,15 @@ export default function Footer({ clinic }) {
         <p className="text-xs leading-6 text-slate-500">
           احجز من المواعيد المتاحة، ولتغيير حجزك تواصل مباشرة مع العيادة.
         </p>
+
+        <a
+          href={`https://wa.me/${COMPLAINTS_WHATSAPP}?text=${encodeURIComponent(COMPLAINTS_TEXT)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 font-bold text-brand-700 hover:text-brand-900"
+        >
+          <MessageCircle size={18} /> الشكوى والمقترحات
+        </a>
 
         {clinic?.facebookUrl && (
           <a
