@@ -7172,3 +7172,34 @@ button:disabled {
     line-height: 1.5;
   }
 }
+
+/* Doctors pager: 8 per page, same round arrows as the specialties pager. */
+.landing-doctor-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+.landing-doctor-pager b {
+  min-width: 48px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 800;
+}
+.landing-doctor-pager button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #dbeafe;
+  border-radius: 50%;
+  background: #fff;
+  color: #1c6f9c;
+  box-shadow: 0 1px 2px #0f172a0d;
+  cursor: pointer;
+}
+.landing-doctor-pager button:hover:not(:disabled) { background: #eff8fe; }
+.landing-doctor-pager button:disabled { opacity: 0.3; cursor: not-allowed; }

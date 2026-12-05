@@ -1,11 +1,18 @@
-import { ArrowLeft, Stethoscope, UserRound } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Stethoscope, UserRound } from 'lucide-react';
+
+const PER_PAGE = 8;
 
 export default function DoctorsSection({ doctors = [] }) {
   const active = doctors.filter((doctor) => doctor.isActive !== false);
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(active.length / PER_PAGE));
+  const current = Math.min(page, pages - 1);
+  const shown = active.slice(current * PER_PAGE, current * PER_PAGE + PER_PAGE);
   return (
     <section id="doctors" className="landing-doctors" dir="rtl">
       <div className="landing-section-heading"><div><span>الفريق الطبي</span><h2>أطباؤنا</h2><p>نخبة من الأطباء المتخصصين في رعايتك.</p></div><a href="#contact">تعرف على الفريق <ArrowLeft size={17} /></a></div>
-      {active.length ? <div className="landing-doctor-grid">{active.map((doctor) => <article className="landing-doctor-card" key={doctor._id}><div className="landing-doctor-photo">{doctor.image ? <img src={doctor.image} alt={doctor.name} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span aria-hidden="true"><UserRound size={42} /></span>}</div><div className="landing-doctor-copy"><b>{doctor.name}</b><span><Stethoscope size={14} />{doctor.specialtyId?.name || doctor.title || 'طبيب متخصص'}</span></div></article>)}</div> : <div className="landing-empty-line">سيتم عرض الأطباء المتاحين هنا قريبًا.</div>}
+      {active.length ? <><div className="landing-doctor-grid">{shown.map((doctor) => <article className="landing-doctor-card" key={doctor._id}><div className="landing-doctor-photo">{doctor.image ? <img src={doctor.image} alt={doctor.name} onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span aria-hidden="true"><UserRound size={42} /></span>}</div><div className="landing-doctor-copy"><b>{doctor.name}</b><span><Stethoscope size={14} />{doctor.specialtyId?.name || doctor.title || 'طبيب متخصص'}</span></div></article>)}</div>{pages > 1 && <div className="landing-doctor-pager"><button type="button" onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="السابق"><ChevronRight size={22} /></button><b>{current + 1} / {pages}</b><button type="button" onClick={() => setPage(current + 1)} disabled={current >= pages - 1} aria-label="التالي"><ChevronLeft size={22} /></button></div>}</> : <div className="landing-empty-line">سيتم عرض الأطباء المتاحين هنا قريبًا.</div>}
     </section>
   );
 }
