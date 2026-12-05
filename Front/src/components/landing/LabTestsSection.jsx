@@ -1,12 +1,11 @@
 import { FlaskConical } from 'lucide-react';
 
-// Simple lab tests block: no list and no prices. The button fills the WhatsApp inquiry form below.
+// Simple lab tests block: no list and no prices. The button opens WhatsApp on the lab inquiry number.
+const LAB_WHATSAPP_NUMBER = '201034412941';
+const LAB_WHATSAPP_TEXT = 'مرحبًا، أريد الاستفسار عن التحاليل.';
+
 export default function LabTestsSection() {
-  const ask = () => {
-    window.dispatchEvent(new CustomEvent('inquiry:select', { detail: { service: 'التحاليل' } }));
-    document.getElementById('inquiry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), 400);
-  };
+  const whatsappHref = `https://wa.me/${LAB_WHATSAPP_NUMBER}?text=${encodeURIComponent(LAB_WHATSAPP_TEXT)}`;
 
   return (
     <section id="lab-tests" className="scroll-mt-24 py-16 sm:py-20">
@@ -22,7 +21,7 @@ export default function LabTestsSection() {
           </div>
           <h3 className="mt-4 text-xl font-extrabold text-brand-950">التحاليل الطبية</h3>
           <p className="mt-2 text-sm leading-6 text-slate-600">جميع أنواع التحاليل الطبية متاحة.</p>
-          <button type="button" onClick={ask} className="mt-5 w-full rounded-xl bg-brand-700 px-5 py-3 font-extrabold text-white shadow-lg shadow-brand-700/20 transition hover:bg-brand-800 sm:w-auto sm:px-10">استفسار</button>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block w-full rounded-xl bg-brand-700 px-5 py-3 font-extrabold text-white shadow-lg shadow-brand-700/20 transition hover:bg-brand-800 sm:w-auto sm:px-10">استفسار</a>
         </div>
       </div>
     </section>
