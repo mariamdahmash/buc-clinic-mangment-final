@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Layers3, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowRight, Layers3, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 
 const money = (value) => `${new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه`;
@@ -43,6 +43,14 @@ export default function ServiceGroupsPanel() {
     if (ok) setItemForm(null);
   }
 
+  async function toggleGroup(group) {
+    await run(() => request(`/service-groups/${group._id}/status`, { method: "PATCH", body: { isActive: group.isActive === false } }));
+  }
+
+  async function toggleItem(item) {
+    await run(() => request(`/service-groups/${openId}/items/${item._id}/status`, { method: "PATCH", body: { isActive: item.isActive === false } }));
+  }
+
   async function doDelete() {
     const target = confirm;
     const path = target.type === "group" ? `/service-groups/${target.id}` : `/service-groups/${openId}/items/${target.id}`;
@@ -60,19 +68,23 @@ export default function ServiceGroupsPanel() {
           {groupForm && <GroupForm form={groupForm} setForm={setGroupForm} onSubmit={saveGroup} busy={busy} />}
           {loading ? <div className="specialty-empty-state" role="status">جارٍ التحميل...</div>
             : groups.length === 0 ? <div className="specialty-empty-state"><span><Layers3 size={26} /></span><h3>ابدئي بإنشاء أول مجموعة</h3><p>مثال: خدمات عيادات النساء، خدمات الأسنان.</p></div>
-            : <div className="service-groups-grid">{groups.map((group) => (
-              <article key={group._id} className="service-group-card">
-                <button type="button" className="service-group-open" onClick={() => setOpenId(group._id)}><b>{group.name}</b><small>{group.items.length} خدمة</small></button>
+            : <div className="service-groups-grid">{groups.map((group) => {
+              const off = group.isActive === false;
+              return (
+              <article key={group._id} className={`service-group-card${off ? " is-off" : ""}`}>
+                <button type="button" className="service-group-open" onClick={() => setOpenId(group._id)}><b>{group.name}</b><small>{group.items.length} خدمة{off ? " · معطّلة" : ""}</small></button>
                 <div className="specialty-row-actions">
+                  <button type="button" className={`specialty-action ${off ? "activate" : "pause"}`} disabled={busy} aria-label={off ? `تفعيل ${group.name}` : `تعطيل ${group.name}`} title={off ? "تفعيل المجموعة" : "تعطيل المجموعة"} onClick={() => toggleGroup(group)}><Power size={16} /></button>
                   <button type="button" className="specialty-action edit" aria-label={`تعديل ${group.name}`} onClick={() => setGroupForm({ id: group._id, name: group.name })}><Pencil size={16} /></button>
                   <button type="button" className="specialty-action delete" aria-label={`حذف ${group.name}`} onClick={() => setConfirm({ type: "group", id: group._id, label: group.name })}><Trash2 size={16} /></button>
                 </div>
-              </article>))}</div>}
+              </article>);
+            })}</div>}
           {confirm?.type === "group" && <ConfirmBar confirm={confirm} busy={busy} onCancel={() => setConfirm(null)} onConfirm={doDelete} extra="هتتمسح كل خدمات المجموعة معاها." />}
         </section>
       ) : (
         <section className="specialty-table-panel">
-          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}</h2></div><button className="primary-button specialty-add-button" disabled={busy} onClick={() => setItemForm({ name: "", price: "", specialtyId: "" })}><Plus size={18} /> إضافة خدمة</button></div>
+          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}{open.isActive === false ? " · معطّلة" : ""}</h2></div><div className="specialty-row-actions"><button type="button" className={`secondary-button ${open.isActive === false ? "" : "danger-bg"}`} disabled={busy} onClick={() => toggleGroup(open)}><Power size={16} /> {open.isActive === false ? "تفعيل المجموعة" : "تعطيل المجموعة"}</button><button className="primary-button specialty-add-button" disabled={busy} onClick={() => setItemForm({ name: "", price: "", specialtyId: "" })}><Plus size={18} /> إضافة خدمة</button></div></div>
           {itemForm && (
             <form className="service-group-item-form" onSubmit={saveItem}>
               <label className="field-label">اسم الخدمة <i>*</i><input required value={itemForm.name} onChange={(event) => setItemForm({ ...itemForm, name: event.target.value })} placeholder="مثال: سونار حمل" /></label>
@@ -84,12 +96,16 @@ export default function ServiceGroupsPanel() {
             </form>)}
           {open.items.length === 0 ? <div className="specialty-empty-state"><h3>لسه مفيش خدمات في المجموعة</h3><p>اضغطي «إضافة خدمة».</p></div>
             : <div className="service-table-wrap"><table className="service-table"><thead><tr><th>#</th><th>الخدمة</th><th>التخصص</th><th>السعر</th><th>الإجراءات</th></tr></thead><tbody>
-              {open.items.map((item, index) => (
-                <tr key={item._id}><td className="specialty-row-index">{index + 1}</td><td><strong>{item.name}</strong></td><td>{specialtyName(item.specialtyId) || "—"}</td><td><strong className="service-price-cell">{money(item.price)}</strong></td>
+              {open.items.map((item, index) => {
+                const off = item.isActive === false;
+                return (
+                <tr key={item._id} className={off ? "is-off" : ""}><td className="specialty-row-index">{index + 1}</td><td><strong>{item.name}</strong>{off && <span className="service-off-tag">معطّلة</span>}</td><td>{specialtyName(item.specialtyId) || "—"}</td><td><strong className="service-price-cell">{money(item.price)}</strong></td>
                   <td><div className="specialty-row-actions">
+                    <button type="button" className={`specialty-action ${off ? "activate" : "pause"}`} disabled={busy} aria-label={off ? `تفعيل ${item.name}` : `تعطيل ${item.name}`} title={off ? "تفعيل الخدمة" : "تعطيل الخدمة"} onClick={() => toggleItem(item)}><Power size={16} /></button>
                     <button type="button" className="specialty-action edit" aria-label={`تعديل ${item.name}`} onClick={() => setItemForm({ id: item._id, name: item.name, price: item.price, specialtyId: item.specialtyId || "" })}><Pencil size={16} /></button>
                     <button type="button" className="specialty-action delete" aria-label={`حذف ${item.name}`} onClick={() => setConfirm({ type: "item", id: item._id, label: item.name })}><Trash2 size={16} /></button>
-                  </div></td></tr>))}
+                  </div></td></tr>);
+              })}
             </tbody></table></div>}
           {confirm?.type === "item" && <ConfirmBar confirm={confirm} busy={busy} onCancel={() => setConfirm(null)} onConfirm={doDelete} />}
         </section>

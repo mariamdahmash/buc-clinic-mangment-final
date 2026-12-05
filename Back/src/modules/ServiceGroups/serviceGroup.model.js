@@ -6,6 +6,8 @@ const itemSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0, default: 0 },
     // Optional link to one of the clinic's specialties.
     specialtyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Specialty', default: null },
+    // A disabled service stays in the admin but is hidden from the public page.
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true },
 );

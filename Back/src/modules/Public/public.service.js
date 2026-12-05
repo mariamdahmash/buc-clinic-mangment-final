@@ -17,7 +17,16 @@ async function getClinicBySlug(slug) {
   const services = await Service.find({ clinicId, isActive: true, $or: [{ specialtyId: null }, { specialtyId: { $in: ids } }] });
   const schedules = await Schedule.find({ clinicId, isActive: true, doctorId: { $in: doctors.map(d => d._id) }, date: { $gte: DateTime.now().setZone('Africa/Cairo').toISODate() } }).sort({ date: 1, startTime: 1 });
 
-  const serviceGroups = await ServiceGroup.find({ clinicId, isActive: true }).sort({ createdAt: 1 }).select('name items._id items.name items.price items.specialtyId');
+  const groupDocs = await ServiceGroup.find({ clinicId, isActive: true })
+    .sort({ createdAt: 1 })
+    .select('name items._id items.name items.price items.specialtyId items.isActive');
+  // A disabled service is hidden from the public page, and an empty group is dropped
+  const serviceGroups = groupDocs
+    .map((group) => ({
+      ...group.toObject(),
+      items: group.items.filter((item) => item.isActive !== false),
+    }))
+    .filter((group) => group.items.length > 0);
   return { clinic, specialties, doctors, services, serviceGroups, schedules };
 }
 async function getSlots(slug, scheduleId) {

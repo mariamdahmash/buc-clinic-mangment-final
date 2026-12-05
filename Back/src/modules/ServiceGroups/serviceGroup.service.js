@@ -51,4 +51,18 @@ async function removeItem(clinicId, groupId, itemId) {
   return group.save();
 }
 
-module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem };
+async function setStatus(clinicId, groupId, isActive) {
+  const group = await findOwned(clinicId, groupId);
+  group.isActive = isActive;
+  return group.save();
+}
+
+async function setItemStatus(clinicId, groupId, itemId, isActive) {
+  const group = await findOwned(clinicId, groupId);
+  const item = group.items.id(itemId);
+  if (!item) fail('الخدمة غير موجودة', 404);
+  item.isActive = isActive;
+  return group.save();
+}
+
+module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, setStatus, setItemStatus };
