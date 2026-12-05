@@ -3,6 +3,7 @@ import { HeartPulse, RefreshCw, Stethoscope, ArrowRight, CalendarDays, ChevronDo
 import { Link, useParams } from 'react-router-dom';
 import { fetchClinicDataBySlug } from '../api/publicApi';
 import DoctorsSection from '../components/landing/DoctorsSection';
+import { inquiryHref } from '../utils/inquiryLink';
 import Footer from '../components/common/Footer';
 
 const formatPrice = (value) => `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه`;
@@ -90,7 +91,7 @@ export default function SpecialtyPage() {
         {!phone && <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات التخصص</h2><p>الخدمات المرتبطة بتخصص {specialty.name}.</p></div></div>}
         {groups.length ? <div className="specialty-services-grid">{groups.map((group) => <article key={group.id} className="specialty-services-card">
           <h3>{group.name}<small>{group.items.length} خدمة</small></h3>
-          <ul>{group.items.map((item, index) => <li key={item._id || index}><span>{item.name}</span><b>{Number(item.price) > 0 ? formatPrice(item.price) : 'اتصل للاستعلام'}</b></li>)}</ul>
+          <ul>{group.items.map((item, index) => <li key={item._id || index}><span>{item.name}</span><b>{Number(item.price) > 0 ? formatPrice(item.price) : (inquiryHref(data.clinic, item.name) ? <a href={inquiryHref(data.clinic, item.name)} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>اتصل للاستعلام</a> : 'اتصل للاستعلام')}</b></li>)}</ul>
         </article>)}</div> : <div className="landing-empty-line">لا توجد خدمات مرتبطة بهذا التخصص حاليًا.</div>}
       </section>}
       <div className="specialty-back-wrap"><Link to={back} className="specialty-back-link"><ArrowRight size={17} /> العودة لصفحة العيادة</Link></div>

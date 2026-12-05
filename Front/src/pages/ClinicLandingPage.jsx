@@ -36,7 +36,7 @@ export default function ClinicLandingPage() {
     <main>
       <HeroSection clinic={clinic} doctors={doctors} schedules={schedules} />
       <LabTestsSection />
-      <ClinicPricesSection serviceGroups={serviceGroups} />
+      <ClinicPricesSection serviceGroups={serviceGroups} clinic={clinic} />
       <SpecialtiesSection specialties={specialties} />
       <DoctorsSection doctors={doctors} />
       <ClinicInfoStrip clinic={clinic} />

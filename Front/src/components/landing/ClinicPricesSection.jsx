@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, X } from 'lucide-react';
+import { inquiryHref } from '../../utils/inquiryLink';
 
 const formatPrice = (value) => `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه`;
 
 // Cards come from the service groups the clinic admin creates in the dashboard.
-export default function ClinicPricesSection({ serviceGroups = [] }) {
+export default function ClinicPricesSection({ serviceGroups = [], clinic: clinicInfo }) {
   const groups = useMemo(() => serviceGroups
     .filter((group) => group.isActive !== false && group.items?.length)
     .map((group) => ({ id: group._id, name: group.name, services: group.items })), [serviceGroups]);
@@ -44,7 +45,7 @@ export default function ClinicPricesSection({ serviceGroups = [] }) {
           <ul>
             {shown.map((service, index) => <li key={service._id || index}>
               <span>{service.name}</span>
-              <b>{Number(service.price) > 0 ? formatPrice(service.price) : 'اتصل للاستعلام'}</b>
+              <b>{Number(service.price) > 0 ? formatPrice(service.price) : (inquiryHref(clinicInfo, service.name) ? <a href={inquiryHref(clinicInfo, service.name)} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>اتصل للاستعلام</a> : 'اتصل للاستعلام')}</b>
             </li>)}
             {!shown.length && <li className="landing-prices-none">لا توجد نتائج.</li>}
           </ul>
