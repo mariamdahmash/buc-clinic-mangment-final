@@ -7106,3 +7106,8 @@ button:disabled {
 .delete-clinic-summary p { margin: 6px 0 0; }
 .primary-button.danger-button { background: #b42323; border-color: #b42323; }
 .primary-button.danger-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Badr hero: the banner is shown whole (its text and phone numbers are part of the image), the copy and booking form sit under it. */
+.landing-hero--badr .landing-hero__banner { display: block; width: 100%; height: auto; }
+.landing-hero--badr .landing-hero__copy h1 { display: none; }
+.landing-hero--badr .landing-hero__inner { padding-top: 28px; min-height: 0; }
