@@ -7115,3 +7115,21 @@ button:disabled {
   background-position: center;
 }
 .landing-hero--badr .landing-hero__copy > * { display: none; }
+
+/* Phones: service group cards two per row, even height, long names wrap. */
+@media (max-width: 560px) {
+  .landing-prices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .landing-prices-chip {
+    align-content: center;
+    min-height: 74px;
+    padding: 12px 8px;
+  }
+  .landing-prices-chip b {
+    font-size: 12.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
