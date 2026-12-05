@@ -54,7 +54,6 @@ export default function SpecialtiesSection({ specialties }) {
                   <Stethoscope size={28} />
                 </div>
                 <h3 className="mt-4 text-xl font-extrabold text-brand-950">{spec.name}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{spec.description || 'فحوصات واستشارات متخصصة.'}</p>
               </Link>
             ))}
           </div>
