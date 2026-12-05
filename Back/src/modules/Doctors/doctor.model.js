@@ -19,9 +19,9 @@ const doctorSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      unique: true,
+      trim: true,
       lowercase: true,
-      required: [true, 'Email is required'],
+      default: '',
     },
     title: {
       type: String, 
@@ -43,6 +43,12 @@ const doctorSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
+);
+
+// البريد الإلكتروني اختياري، ويبقى فريدًا فقط عند إدخاله (الفهرس يتجاهل القيمة الفارغة)
+doctorSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { email: { $gt: '' } } }
 );
 
 const Doctor = mongoose.model('Doctor', doctorSchema);

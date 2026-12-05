@@ -177,7 +177,7 @@ export default function DoctorsPage() {
             <div className="doctor-form-grid">
               <label className="field-label">اسم الطبيب <i>*</i><input type="text" required value={name} onChange={(event) => setName(event.target.value)} placeholder="الاسم كما سيظهر للمرضى" /></label>
               <label className="field-label">الدرجة / المسمى الوظيفي <i>*</i><input type="text" required placeholder="مثال: استشاري جراحة" value={title} onChange={(event) => setTitle(event.target.value)} /></label>
-              <label className="field-label">البريد الإلكتروني <i>*</i><input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="doctor@example.com" dir="ltr" /></label>
+              <label className="field-label">البريد الإلكتروني (اختياري)<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="doctor@example.com" dir="ltr" /></label>
               <label className="field-label">التخصص <i>*</i>
                 <select required value={specialtyId} onChange={(event) => setSpecialtyId(event.target.value)}>
                   <option value="">اختر التخصص</option>
@@ -270,7 +270,7 @@ function DoctorRow({ item, index, specialtyName, busy, deleting, onEdit, onToggl
         <td className="specialty-row-index">{index}</td>
         <td><div className="doctor-name-cell"><span className="doctor-avatar"><UserRound size={20} />{item.image && <img src={item.image} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} />}</span><span><strong>{item.name}</strong><small>{item.title || "طبيب"}</small></span></div></td>
         <td><span className="doctor-specialty-cell"><Stethoscope size={15} />{specialtyName || "—"}</span></td>
-        <td><span className="doctor-email-cell" dir="ltr"><Mail size={14} />{item.email}</span></td>
+        <td><span className="doctor-email-cell" dir="ltr"><Mail size={14} />{item.email || "—"}</span></td>
         <td><span className={`specialty-status ${item.isActive === false ? "is-inactive" : "is-active"}`}><i />{item.isActive === false ? "غير نشط" : "نشط"}</span></td>
         <td>{formatDate(item.createdAt)}</td>
         <td><div className="specialty-row-actions"><button type="button" className="specialty-action edit" disabled={busy} onClick={onEdit} aria-label={`تعديل ${item.name}`} title="تعديل"><Pencil size={16} /></button><button type="button" className={`specialty-action ${item.isActive === false ? "activate" : "pause"}`} disabled={busy} onClick={onToggle} aria-label={item.isActive === false ? `تفعيل ${item.name}` : `تعطيل ${item.name}`} title={item.isActive === false ? "تفعيل" : "تعطيل"}><CircleSlash2 size={16} /></button><button type="button" className="specialty-action delete" disabled={busy} onClick={onDeleteRequest} aria-label={`حذف ${item.name}`} title="حذف"><Trash2 size={16} /></button></div></td>

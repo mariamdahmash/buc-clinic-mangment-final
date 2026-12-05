@@ -21,7 +21,10 @@ const schema = z
   .object({
     name: text,
     title: text,
-    email: z.string().email("البريد الإلكتروني غير صحيح").max(254),
+    email: z
+      .union([z.literal(''), z.string().trim().email('البريد الإلكتروني غير صحيح').max(254)])
+      .optional()
+      .default(''),
     specialtyId: id,
     bio: optional,
     image: doctorImage.optional().default(''),
