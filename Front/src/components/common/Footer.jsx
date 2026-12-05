@@ -34,7 +34,7 @@ export default function Footer({ clinic }) {
           href={`https://wa.me/${COMPLAINTS_WHATSAPP}?text=${encodeURIComponent(COMPLAINTS_TEXT)}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 font-bold text-brand-700 hover:text-brand-900"
+          className="inline-flex items-center gap-2 rounded-full bg-brand-950 px-4 py-2 font-bold text-white transition hover:bg-brand-900"
         >
           <MessageCircle size={18} /> الشكوى والمقترحات
         </a>
