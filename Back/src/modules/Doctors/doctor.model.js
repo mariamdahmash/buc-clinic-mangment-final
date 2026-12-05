@@ -45,12 +45,6 @@ const doctorSchema = new mongoose.Schema(
   }
 );
 
-// البريد الإلكتروني اختياري، ويبقى فريدًا فقط عند إدخاله (الفهرس يتجاهل القيمة الفارغة)
-doctorSchema.index(
-  { email: 1 },
-  { unique: true, partialFilterExpression: { email: { $gt: '' } } }
-);
-
 const Doctor = mongoose.model('Doctor', doctorSchema);
 
 module.exports = Doctor;

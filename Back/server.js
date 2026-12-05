@@ -14,19 +14,24 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
-    // بريد الطبيب أصبح اختياريًا: نحوّل الفهرس الفريد القديم إلى فهرس فريد جزئي
-    // يتجاهل البريد الفارغ، حتى يمكن حفظ أكثر من طبيب بدون بريد
+    // بريد الطبيب أصبح اختياريًا: الفهرس الفريد القديم كان يمنع أكثر من طبيب بدون بريد،
+    // فنستبدله بفهرس فريد جزئي يتجاهل البريد الفارغ. يديره السيرفر مباشرة
+    // لأن mongoose يرفض إنشاء فهرس بنفس الاسم بمواصفات مختلفة
     try {
-      const indexes = await Doctor.collection.indexes();
-      const legacyEmailIndex = indexes.find(
+      const doctorIndexes = await Doctor.collection.indexes();
+      const legacyEmailIndex = doctorIndexes.find(
         (index) => index.key && index.key.email === 1 && !index.partialFilterExpression,
       );
       if (legacyEmailIndex) {
         await Doctor.collection.dropIndex(legacyEmailIndex.name);
         console.log('Dropped legacy unique index on doctor email');
       }
+      await Doctor.collection.createIndex(
+        { email: 1 },
+        { unique: true, partialFilterExpression: { email: { $gt: '' } }, name: 'email_1' },
+      );
     } catch (error) {
-      console.error('Doctor email index migration skipped:', error.message);
+      console.error('Doctor email index setup skipped:', error.message);
     }
     await Promise.all(Object.values(require('./config/models')).map(model => model.init()));
     const clinics = await Clinic.find().select('+bookingSequence _id');

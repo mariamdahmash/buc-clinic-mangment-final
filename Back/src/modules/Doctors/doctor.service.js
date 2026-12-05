@@ -4,10 +4,18 @@ const Specialty = require('../Specialties/specialty.model');
 const Schedule = require('../Schedules/schedule.model');
 const Booking = require('../Bookings/booking.model');
 
-async function validateData(clinicId, data) {
+async function validateData(clinicId, data, currentId) {
   if (data.specialtyId) {
     const specialtyExists = await Specialty.exists({ _id: data.specialtyId, clinicId });
     if (!specialtyExists) fail('التخصص غير تابع لهذه العيادة', 400);
+  }
+
+  // البريد اختياري، لكنه يبقى فريدًا داخل العيادة عند إدخاله
+  if (data.email) {
+    const filter = { clinicId, email: data.email };
+    if (currentId) filter._id = { $ne: currentId };
+    const emailTaken = await Doctor.exists(filter);
+    if (emailTaken) fail('يوجد طبيب آخر مسجل بنفس البريد الإلكتروني', 409);
   }
 }
 
@@ -26,7 +34,7 @@ async function update(clinicId, itemId, data) {
   const current = await Doctor.findOne({ _id: itemId, clinicId });
   if (!current) fail('العنصر غير موجود', 404);
 
-  await validateData(clinicId, data);
+  await validateData(clinicId, data, current._id);
   Object.assign(current, data);
   await current.save();
   return current;
