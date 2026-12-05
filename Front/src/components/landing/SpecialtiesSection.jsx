@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react';
 
 // Cards per row follows the screen: 4 on large, 2 on tablets, 1 on phones. Two rows are shown at a time.
@@ -22,6 +23,7 @@ const gridCols = { 4: 'grid-cols-4', 2: 'grid-cols-2', 1: 'grid-cols-1' };
 
 export default function SpecialtiesSection({ specialties }) {
   const columns = useColumns();
+  const { slug } = useParams();
   const [page, setPage] = useState(0);
   if (!specialties || specialties.length === 0) return null;
 
@@ -47,13 +49,13 @@ export default function SpecialtiesSection({ specialties }) {
           )}
           <div className={`grid min-w-0 flex-1 gap-4 sm:gap-6 ${gridCols[columns]}`} data-testid="specialties-grid">
             {shown.map((spec) => (
-              <div key={spec._id} className="rounded-3xl border border-slate-100 bg-brand-50/40 p-6 text-center shadow-sm">
+              <Link to={`/${slug}/specialty/${spec._id}`} key={spec._id} className="specialty-card-link rounded-3xl border border-slate-100 bg-brand-50/40 p-6 text-center shadow-sm">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
                   <Stethoscope size={28} />
                 </div>
                 <h3 className="mt-4 text-xl font-extrabold text-brand-950">{spec.name}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{spec.description || 'فحوصات واستشارات متخصصة.'}</p>
-              </div>
+              </Link>
             ))}
           </div>
           {pages > 1 && (

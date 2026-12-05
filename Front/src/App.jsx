@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import ClinicLandingPage from './pages/ClinicLandingPage';
+import SpecialtyPage from './pages/SpecialtyPage';
 import NotFoundPage from './pages/NotFoundPage';
 import LoginPage from './pages/LoginPage';
 import SuperAdminDashboard from './pages/admin/SuperAdminDashboard';
@@ -61,6 +62,7 @@ function AppRoutes() {
       {/* المسارات العامة للعيادات */}
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/:slug" element={<ClinicLandingPage />} />
+      <Route path="/:slug/specialty/:specialtyId" element={<SpecialtyPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

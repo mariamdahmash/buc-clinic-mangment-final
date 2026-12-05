@@ -7203,3 +7203,46 @@ button:disabled {
 }
 .landing-doctor-pager button:hover:not(:disabled) { background: #eff8fe; }
 .landing-doctor-pager button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Specialty page: cards on the clinic page link here. */
+.specialty-card-link { display: block; text-decoration: none; color: inherit; transition: transform 0.18s, box-shadow 0.18s; }
+.specialty-card-link:hover { transform: translateY(-3px); box-shadow: 0 9px 22px #123f6014; }
+.specialty-page .public-header { justify-content: space-between; gap: 12px; }
+.specialty-back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border: 1px solid #cfe3f0; border-radius: 999px;
+  background: #fff; color: #0d689c; font-size: 13px; font-weight: 800; text-decoration: none;
+}
+.specialty-back-link:hover { background: #eff8fe; }
+.specialty-back-wrap { display: flex; justify-content: center; padding: 26px 0 8px; }
+.specialty-hero {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  width: min(1390px, calc(100% - 48px)); margin: 24px auto 0; padding: 22px 26px;
+  border-radius: 18px; background: linear-gradient(110deg, #0b5d93, #1380b3); color: #fff;
+}
+.specialty-hero > span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; background: #ffffff26; flex: none; }
+.specialty-hero > div { flex: 1; min-width: 200px; }
+.specialty-hero small { font-size: 12px; font-weight: 700; opacity: 0.85; }
+.specialty-hero h1 { margin: 2px 0 4px; font-size: 26px; font-weight: 900; }
+.specialty-hero p { margin: 0; font-size: 13px; opacity: 0.9; }
+.specialty-hero ul { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.specialty-hero li { padding: 8px 16px; border-radius: 12px; background: #ffffff1f; font-size: 13px; font-weight: 700; text-align: center; }
+.specialty-hero li b { display: block; font-size: 20px; font-weight: 900; }
+.specialty-page .landing-doctors,
+.specialty-services { width: min(1390px, calc(100% - 48px)); margin: 27px auto 0; }
+.specialty-services-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.specialty-services-card { border: 1px solid #dce8f2; border-radius: 15px; background: linear-gradient(145deg, #fff, #f4faff); padding: 14px 18px; box-shadow: 0 5px 15px #1745610d; }
+.specialty-services-card h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; color: #1a3d5d; font-size: 15px; font-weight: 900; }
+.specialty-services-card h3 small { color: #1380b3; font-size: 11px; font-weight: 800; }
+.specialty-services-card ul { margin: 0; padding: 0; list-style: none; }
+.specialty-services-card li { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid #eef3f8; color: #1a3d5d; font-size: 13px; font-weight: 700; }
+.specialty-services-card li:last-child { border-bottom: 0; }
+.specialty-services-card li b { flex-shrink: 0; color: #0d689c; font-weight: 900; }
+@media (max-width: 760px) {
+  .specialty-hero, .specialty-page .landing-doctors, .specialty-services { width: calc(100% - 28px); }
+  .specialty-hero { padding: 18px 16px; }
+  .specialty-hero h1 { font-size: 21px; }
+  .specialty-services-grid { grid-template-columns: 1fr; }
+  .specialty-page .public-booking-link { display: none; }
+  .specialty-back-link { padding: 8px 12px; font-size: 12px; }
+}
