@@ -7112,9 +7112,7 @@ button:disabled {
 
 /* Badr hero: same layout as the other clinics, banner as the background under the blue gradient, intro text removed. */
 .landing-hero--badr .landing-hero__image {
-  background-image:
-    linear-gradient(90deg, rgba(7, 82, 130, 0.08), rgba(8, 80, 127, 0.42) 43%, rgba(2, 52, 91, 0.7)),
-    url("/badr-hero.webp");
+  background-image: url("/badr-hero.webp");
   background-position: center;
 }
 .landing-hero--badr .landing-hero__copy > * { display: none; }
@@ -7294,7 +7292,7 @@ button:disabled {
    and the booking form lives in a dialog instead of sitting over the banner. */
 .landing-hero--badr {
   min-height: 0;
-  aspect-ratio: 1280 / 473;
+  aspect-ratio: 1280 / 380;
 }
 .landing-hero--badr::after,
 .landing-hero--shorouk::after {
@@ -7302,12 +7300,10 @@ button:disabled {
 }
 .landing-hero--shorouk {
   min-height: 0;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1280 / 380;
 }
 .landing-hero--shorouk .landing-hero__image {
-  background-image:
-    linear-gradient(90deg, rgba(7, 82, 130, 0.1), rgba(8, 80, 127, 0.06) 45%, rgba(2, 52, 91, 0)),
-    url("/shorouk-hero.jpg");
+  background-image: url("/shorouk-hero.jpg");
   background-position: center;
   background-size: cover;
 }
