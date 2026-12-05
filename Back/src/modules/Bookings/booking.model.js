@@ -8,8 +8,8 @@ const bookingSchema = new mongoose.Schema(
   {
     clinicId: ref("Clinic"),
     bookingNumber: { type: Number, min: 1 },
-    scheduleId: ref("Schedule"),
-    doctorId: ref("Doctor"),
+    scheduleId: { type: mongoose.Schema.Types.ObjectId, ref: "Schedule" },
+    doctorId: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor" },
     patientName: String,
     phone: String,
     startTime: String,
@@ -20,7 +20,7 @@ const bookingSchema = new mongoose.Schema(
 );
 bookingSchema.index(
   { scheduleId: 1, startTime: 1 },
-  { unique: true, partialFilterExpression: { isActive: true } },
+  { unique: true, partialFilterExpression: { isActive: true, scheduleId: { $exists: true } } },
 );
 bookingSchema.index(
   { clinicId: 1, bookingNumber: 1 },

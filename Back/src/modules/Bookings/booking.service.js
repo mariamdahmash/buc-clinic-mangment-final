@@ -5,6 +5,10 @@ const { availableSchedule } = require('../Schedules/schedule.service');
 const { minutes, clock, future } = require('../../utils/time');
 
 async function validateData(clinicId, data) {
+  if (!data.scheduleId) {
+    if (!data.doctorId) fail('اختر الطبيب', 400);
+    return;
+  }
   const schedule = await availableSchedule(clinicId, data.scheduleId);
   const offset = minutes(data.startTime) - minutes(schedule.startTime);
   if (
