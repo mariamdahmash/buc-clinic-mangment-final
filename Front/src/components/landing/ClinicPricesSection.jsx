@@ -33,7 +33,7 @@ export default function ClinicPricesSection({ serviceGroups = [] }) {
   if (!groups.length) return null;
   return (
     <section id="services" className="landing-prices" dir="rtl">
-      <div className="landing-section-heading"><div><span>رعاية متكاملة</span><h2>خدمات العيادة</h2><p>اضغط على المجموعة لعرض خدماتها وأسعارها.</p></div></div>
+      <div className="landing-section-heading"><div><span>رعاية متكاملة</span><h2>خدمات المركز</h2><p>اضغط على المجموعة لعرض خدماتها وأسعارها.</p></div></div>
       <div className="landing-prices-grid">
         {groups.map((item) => <button type="button" key={item.id} className="landing-prices-chip" onClick={() => choose(item.id)}><b>{item.name}</b><small>{item.services.length} خدمة</small></button>)}
       </div>
