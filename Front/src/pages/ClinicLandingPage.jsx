@@ -8,6 +8,7 @@ import DoctorsSection from '../components/landing/DoctorsSection';
 import ClinicPricesSection from '../components/landing/ClinicPricesSection';
 import SpecialtiesSection from '../components/landing/SpecialtiesSection';
 import ContactForm from '../components/landing/ContactForm';
+import BookingDialog from '../components/landing/BookingDialog';
 import ClinicInfoStrip from '../components/landing/ClinicInfoStrip';
 import Footer from '../components/common/Footer';
 
@@ -16,6 +17,7 @@ export default function ClinicLandingPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [bookingOpen, setBookingOpen] = useState(false);
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -26,14 +28,26 @@ export default function ClinicLandingPage() {
     return () => { cancelled = true; };
   }, [slug]);
 
+  useEffect(() => {
+    const openFromHash = () => { if (window.location.hash === '#booking') setBookingOpen(true); };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+
+  const closeBooking = () => {
+    setBookingOpen(false);
+    if (window.location.hash === '#booking') window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  };
+
   if (loading) return <main className="landing-state" dir="rtl"><span><HeartPulse size={28} /></span><b>جاري تحميل بيانات العيادة...</b><i /></main>;
   if (error || !data?.clinic) return <main className="landing-state landing-state--error" dir="rtl"><span><HeartPulse size={28} /></span><h1>تعذر تحميل صفحة العيادة</h1><p>{error || 'العيادة غير متاحة حاليًا.'}</p><button onClick={() => window.location.reload()}><RefreshCw size={17} /> إعادة المحاولة</button></main>;
 
   const { clinic, specialties = [], serviceGroups = [], doctors = [], schedules = [] } = data;
   return <div className="landing-page landing-page--reference">
-    <Header clinic={clinic} />
+    <Header clinic={clinic} onBook={() => setBookingOpen(true)} />
     <main>
-      <HeroSection clinic={clinic} doctors={doctors} schedules={schedules} />
+      <HeroSection clinic={clinic} />
       <ClinicPricesSection serviceGroups={serviceGroups} clinic={clinic} />
       <SpecialtiesSection specialties={specialties} />
       <DoctorsSection doctors={doctors} />
@@ -41,5 +55,6 @@ export default function ClinicLandingPage() {
       <ContactForm clinic={clinic} specialties={specialties} />
     </main>
     <Footer clinic={clinic} />
+    <BookingDialog open={bookingOpen} onClose={closeBooking} clinic={clinic} doctors={doctors} schedules={schedules} />
   </div>;
 }

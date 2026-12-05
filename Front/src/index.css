@@ -7289,3 +7289,66 @@ button:disabled {
 @media (max-width: 560px) {
   .landing-doctor-title { justify-self: center; text-align: center; }
 }
+
+/* Hero banners: the artwork carries the clinic name and numbers, so the hero is the image itself
+   and the booking form lives in a dialog instead of sitting over the banner. */
+.landing-hero--badr {
+  min-height: 0;
+  aspect-ratio: 1280 / 473;
+}
+.landing-hero--badr::after,
+.landing-hero--shorouk::after {
+  display: none;
+}
+.landing-hero--shorouk {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+.landing-hero--shorouk .landing-hero__image {
+  background-image:
+    linear-gradient(90deg, rgba(7, 82, 130, 0.1), rgba(8, 80, 127, 0.06) 45%, rgba(2, 52, 91, 0)),
+    url("/shorouk-hero.jpg");
+  background-position: center;
+  background-size: cover;
+}
+.landing-hero--shorouk .landing-hero__copy > * { display: none; }
+
+.booking-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 16px;
+  overflow-y: auto;
+  background: rgba(5, 32, 55, 0.66);
+}
+.booking-dialog__panel {
+  position: relative;
+  width: min(470px, 100%);
+  margin: auto;
+}
+.booking-dialog__panel .landing-booking-card {
+  max-width: none;
+  box-shadow: 0 30px 70px rgba(3, 24, 42, 0.45);
+}
+.booking-dialog__close {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #dbe7f1;
+  border-radius: 50%;
+  background: #fff;
+  color: #105f91;
+  cursor: pointer;
+}
+.booking-dialog__close:hover { background: #eef6fc; }
+@media (max-width: 700px) {
+  .booking-dialog { padding: 14px 10px; }
+}

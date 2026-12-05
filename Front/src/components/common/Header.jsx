@@ -9,7 +9,7 @@ const links = [
   { label: 'الخدمات', href: '#services', icon: Layers3 },
 ];
 
-export default function Header({ clinic }) {
+export default function Header({ clinic, onBook }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const logo = clinic?.logo || '/buc-family-health-center-logo.jpg';
   return (
@@ -20,9 +20,9 @@ export default function Header({ clinic }) {
       <nav className="public-nav" aria-label="التنقل الرئيسي">
         {links.map(({ label, href, icon: Icon, active }) => <a key={href} href={href} className={active ? 'is-active' : ''}><Icon size={17} />{label}</a>)}
       </nav>
-      <a href="#booking" className="public-booking-link"><CalendarDays size={17} /> حجز موعد</a>
+      <a href="#booking" className="public-booking-link" onClick={(event) => { event.preventDefault(); onBook?.(); }}><CalendarDays size={17} /> حجز موعد</a>
       <button type="button" className="public-menu-toggle" aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X /> : <Menu />}</button>
-      {menuOpen && <nav className="public-mobile-nav" aria-label="قائمة الهاتف">{links.map(({ label, href, icon: Icon }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><Icon size={17} />{label}</a>)}<a href="#booking" onClick={() => setMenuOpen(false)}><CalendarDays size={17} />حجز موعد</a></nav>}
+      {menuOpen && <nav className="public-mobile-nav" aria-label="قائمة الهاتف">{links.map(({ label, href, icon: Icon }) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><Icon size={17} />{label}</a>)}<a href="#booking" onClick={(event) => { event.preventDefault(); setMenuOpen(false); onBook?.(); }}><CalendarDays size={17} />حجز موعد</a></nav>}
     </header>
   );
 }

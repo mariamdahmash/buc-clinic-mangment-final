@@ -1,15 +1,14 @@
 import { ArrowLeft, HeartPulse, MapPin, ShieldCheck, Stethoscope, UsersRound } from 'lucide-react';
-import BookingSection from './BookingSection';
 
-export default function HeroSection({ clinic, doctors, schedules }) {
+export default function HeroSection({ clinic }) {
   const phone = clinic?.phoneNumbers?.[0];
   const email = clinic?.email;
   const location = clinic?.address;
-  // Badr uses its own banner as the background photo, with no intro text; the blue gradient and booking form stay.
-  const isBadr = clinic?.slug === 'badr-clinic' || clinic?.slug === 'shorouk-clinic';
+  // Both clinics use their own banner artwork as the background photo, with no intro text.
+  const heroVariant = clinic?.slug === 'badr-clinic' ? ' landing-hero--badr' : clinic?.slug === 'shorouk-clinic' ? ' landing-hero--shorouk' : '';
   return (
     <>
-      <section id="home" className={`landing-hero${isBadr ? ' landing-hero--badr' : ''}`} dir="rtl">
+      <section id="home" className={`landing-hero${heroVariant}`} dir="rtl">
         <div className="landing-hero__image" aria-hidden="true" />
         <div className="landing-hero__inner">
           <div className="landing-hero__copy">
@@ -23,7 +22,6 @@ export default function HeroSection({ clinic, doctors, schedules }) {
             </div>
             <a href="#services" className="landing-hero__more">تعرّف على خدماتنا <ArrowLeft size={18} /></a>
           </div>
-          <div className="landing-hero__booking"><BookingSection clinic={clinic} doctors={doctors} schedules={schedules} /></div>
         </div>
       </section>
       <div className="landing-benefits" aria-label="مميزات العيادة" dir="rtl">
