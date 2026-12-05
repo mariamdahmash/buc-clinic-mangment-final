@@ -56,11 +56,14 @@ export default function SpecialtyPage() {
 
   const specialty = data?.specialties?.find((item) => sameId(item._id, specialtyId));
   const doctors = useMemo(() => (data?.doctors || []).filter((doctor) => sameId(doctor.specialtyId, specialtyId)), [data, specialtyId]);
+  // A service with no specialty of its own belongs to the whole clinic, so it is offered
+  // on every specialty page; one that names a specialty appears only on that page.
+  const belongsHere = (item) => !item.specialtyId || sameId(item.specialtyId, specialtyId);
   const groups = useMemo(() => {
     const list = (data?.serviceGroups || [])
-      .map((group) => ({ id: group._id, name: group.name, items: (group.items || []).filter((item) => item.isActive !== false && sameId(item.specialtyId, specialtyId)) }))
+      .map((group) => ({ id: group._id, name: group.name, items: (group.items || []).filter((item) => item.isActive !== false && belongsHere(item)) }))
       .filter((group) => group.items.length);
-    const loose = (data?.services || []).filter((service) => sameId(service.specialtyId, specialtyId));
+    const loose = (data?.services || []).filter((service) => belongsHere(service));
     if (loose.length) list.push({ id: 'loose', name: 'خدمات أخرى', items: loose });
     return list;
   }, [data, specialtyId]);
@@ -88,7 +91,7 @@ export default function SpecialtyPage() {
       {(!phone || openDoctors) && <DoctorsSection id="specialty-doctors" doctors={doctors} hideHeading={phone} heading="الفريق الطبي" subtitle={`الأطباء المرتبطون بتخصص ${specialty.name}.`} showLink={false} emptyText="لا يوجد أطباء مرتبطون بهذا التخصص حاليًا." />}
       {phone && <div className="specialty-toggle-wrap"><Toggle icon={Layers3} title="خدمات العيادة" count={`${serviceCount} خدمة`} open={openServices} onClick={() => setOpenServices((value) => !value)} controls="specialty-services" /></div>}
       {(!phone || openServices) && <section id="specialty-services" className="specialty-services" dir="rtl">
-        {!phone && <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات العيادة</h2><p>الخدمات المرتبطة بتخصص {specialty.name}.</p></div></div>}
+        {!phone && <div className="landing-section-heading"><div><span>الخدمات</span><h2>خدمات العيادة</h2><p>خدمات العيادة المتاحة في تخصص {specialty.name}.</p></div></div>}
         {groups.length ? <div className="specialty-services-grid">{groups.map((group) => <article key={group.id} className="specialty-services-card">
           <h3>{group.name}<small>{group.items.length} خدمة</small></h3>
           <ul>{group.items.map((item, index) => <li key={item._id || index}><span>{item.name}</span><b>{Number(item.price) > 0 ? formatPrice(item.price) : (inquiryHref(data.clinic, item.name) ? <a href={inquiryHref(data.clinic, item.name)} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>اتصل للاستعلام</a> : 'اتصل للاستعلام')}</b></li>)}</ul>
