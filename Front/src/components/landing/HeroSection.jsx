@@ -6,7 +6,7 @@ export default function HeroSection({ clinic, doctors, schedules }) {
   const email = clinic?.email;
   const location = clinic?.address;
   // Badr uses its own banner as the background photo, with no intro text; the blue gradient and booking form stay.
-  const isBadr = clinic?.slug === 'badr-clinic';
+  const isBadr = clinic?.slug === 'badr-clinic' || clinic?.slug === 'shorouk-clinic';
   return (
     <>
       <section id="home" className={`landing-hero${isBadr ? ' landing-hero--badr' : ''}`} dir="rtl">
