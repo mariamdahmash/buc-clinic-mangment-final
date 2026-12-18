@@ -173,6 +173,7 @@ export default function SuperAdminDashboard() {
     setEditTarget(clinic);
     setEditForm({
       name: clinic.name || "",
+      address: clinic.address || "",
       phoneNumbers: Array.isArray(clinic.phoneNumbers) ? clinic.phoneNumbers.join("، ") : "",
       adminName: clinic.adminName || "",
       adminNationalId: clinic.adminNationalId || "",
@@ -195,6 +196,7 @@ export default function SuperAdminDashboard() {
     try {
       await updateClinic(token, editTarget._id, {
         name: editForm.name.trim(),
+        address: editForm.address.trim(),
         phoneNumbers: editForm.phoneNumbers
           .split(/[,,،]/)
           .map((phone) => phone.trim())
@@ -608,7 +610,7 @@ export default function SuperAdminDashboard() {
               <div>
                 <span className="eyebrow">EDIT CLINIC</span>
                 <h2 id="edit-clinic-title">تعديل بيانات العيادة</h2>
-                <p>تعديل بيانات العيادة وبيانات مدير العيادة (الاسم والرقم القومي وكلمة المرور).</p>
+                <p>تعديل بيانات العيادة (الاسم والعنوان وأرقام الهاتف) وبيانات مدير العيادة (الاسم والرقم القومي وكلمة المرور).</p>
               </div>
               <button className="icon-button" type="button" onClick={() => setEditTarget(null)} disabled={saving} aria-label="إغلاق">
                 <X />
@@ -617,6 +619,7 @@ export default function SuperAdminDashboard() {
             <form className="admin-form modal-form" onSubmit={submitEdit}>
               <div className="form-grid">
                 <Field label="اسم العيادة" value={editForm.name} onChange={(value) => updateEdit("name", value)} required />
+                <Field label="العنوان" value={editForm.address} onChange={(value) => updateEdit("address", value)} required />
                 <Field label="أرقام الهاتف" value={editForm.phoneNumbers} onChange={(value) => updateEdit("phoneNumbers", value)} placeholder="افصل بين الأرقام بفاصلة" />
                 <Field label="اسم المدير" value={editForm.adminName} onChange={(value) => updateEdit("adminName", value)} required />
                 <Field label="الرقم القومي للمدير" value={editForm.adminNationalId} onChange={(value) => updateEdit("adminNationalId", value)} required />

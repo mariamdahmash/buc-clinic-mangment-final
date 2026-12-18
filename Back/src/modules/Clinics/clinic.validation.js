@@ -8,6 +8,7 @@ const clinic = z.object({ name: text, slug: z.string().regex(/^[a-z0-9]+(?:-[a-z
 }).strict();
 const clinicUpdate = z.object({
   name: text.optional(),
+  address: text.optional(),
   phoneNumbers: z.array(z.string().regex(/^\+?[\d ()-]{8,20}$/)).max(5).optional(),
   adminName: text.optional(),
   adminNationalId: z.string().trim().regex(/^\d{14}$/, 'الرقم القومي يجب أن يكون 14 رقمًا').optional(),
