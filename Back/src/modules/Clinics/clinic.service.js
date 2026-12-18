@@ -75,7 +75,7 @@ async function setMyLocation(clinicId, googleMapsUrl) {
   return clinic;
 }
 
-async function updateClinic(clinicId, { name, phoneNumbers, adminName, adminNationalId, adminPassword }) {
+async function updateClinic(clinicId, { name, address, phoneNumbers, adminName, adminNationalId, adminPassword }) {
   const existing = await Clinic.findById(clinicId);
   if (!existing) fail("العيادة غير موجودة", 404);
   const wantsAdminChange = adminName !== undefined || adminNationalId !== undefined || adminPassword !== undefined;
@@ -90,6 +90,7 @@ async function updateClinic(clinicId, { name, phoneNumbers, adminName, adminNati
   }
   const $set = {};
   if (name !== undefined) $set.name = name;
+  if (address !== undefined) $set.address = address;
   if (phoneNumbers !== undefined) $set.phoneNumbers = phoneNumbers;
   let clinic = existing;
   if (wantsAdminChange) {

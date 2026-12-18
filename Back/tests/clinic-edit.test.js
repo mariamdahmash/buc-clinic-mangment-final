@@ -37,6 +37,14 @@ test('super admin edits clinic name, phones and admin name; slug and address sta
   const list = await request(app).get('/api/v1/clinics').set(auth(superToken));
   assert.equal(list.body.data[0].adminName, 'New admin');
 });
+test('super admin edits the clinic address and it lands on the clinic', async () => {
+  const address = 'مشروع سكن مصر - الواجهة الشرقية بجوار مدرسة رفاعة الطهطاوي';
+  const res = await patch('/clinics/' + clinic.id, { address }, superToken);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.address, address);
+  assert.equal((await M.Clinic.findById(clinic.id)).address, address);
+  assert.equal((await patch('/clinics/' + clinic.id, { address: '' }, superToken)).status, 400);
+});
 test('partial edit changes only the sent field', async () => {
   const res = await patch('/clinics/' + clinic.id, { name: 'Only name' }, superToken);
   assert.equal(res.status, 200);
