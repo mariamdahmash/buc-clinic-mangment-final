@@ -5827,6 +5827,13 @@ button:disabled {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* مواعيد العمل أطول من غيرها: تسمح لها بالنزول على سطر تاني بدل ما تتقطع */
+.landing-info-strip small.landing-info-strip__hours {
+  overflow: visible;
+  line-height: 1.55;
+  text-overflow: clip;
+  white-space: normal;
+}
 .landing-page--reference #contact {
   padding: 28px 24px 35px;
   background: #f0f8fd;
