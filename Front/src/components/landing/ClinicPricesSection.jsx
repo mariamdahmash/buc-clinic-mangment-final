@@ -6,9 +6,10 @@ import { inquiryHref, labInquiryHref } from '../../utils/inquiryLink';
 const formatPrice = (value) => `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(Number(value) || 0)} جنيه`;
 
 // Cards come from the service groups the clinic admin creates in the dashboard.
+// A group marked as a clinic (showInServices === false) stays out of this section and shows on its clinic page only.
 export default function ClinicPricesSection({ serviceGroups = [], clinic: clinicInfo }) {
   const groups = useMemo(() => serviceGroups
-    .filter((group) => group.isActive !== false && group.items?.length)
+    .filter((group) => group.isActive !== false && group.showInServices !== false && group.items?.length)
     .map((group) => ({ id: group._id, name: group.name, services: group.items })), [serviceGroups]);
   const [open, setOpen] = useState(null);
   const [query, setQuery] = useState('');

@@ -70,6 +70,13 @@ async function setStatus(clinicId, groupId, isActive) {
   return group.save();
 }
 
+// تخلي خدمات المجموعة تظهر في صفحة العيادة بس، ومش في «خدمات المركز»
+async function setServicesSection(clinicId, groupId, showInServices) {
+  const group = await findOwned(clinicId, groupId);
+  group.showInServices = showInServices;
+  return group.save();
+}
+
 async function setItemStatus(clinicId, groupId, itemId, isActive) {
   const group = await findOwned(clinicId, groupId);
   const item = group.items.id(itemId);
@@ -78,4 +85,4 @@ async function setItemStatus(clinicId, groupId, itemId, isActive) {
   return group.save();
 }
 
-module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, linkSpecialty, setStatus, setItemStatus };
+module.exports = { getAll, create, update, remove, addItem, updateItem, removeItem, linkSpecialty, setStatus, setServicesSection, setItemStatus };

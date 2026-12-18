@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Layers3, Link2, Pencil, Plus, Power, Trash2, X } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Layers3, Link2, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 
 const hasPrice = (value) => value !== null && value !== undefined && value !== "";
@@ -62,6 +62,11 @@ export default function ServiceGroupsPanel() {
     await run(() => request(`/service-groups/${group._id}/status`, { method: "PATCH", body: { isActive: group.isActive === false } }));
   }
 
+  // مجموعة العيادة: خدماتها تظهر في صفحة العيادة بس، ومش في «خدمات المركز»
+  async function toggleServices(group) {
+    await run(() => request(`/service-groups/${group._id}/services-section`, { method: "PATCH", body: { showInServices: group.showInServices === false } }));
+  }
+
   async function toggleItem(item) {
     await run(() => request(`/service-groups/${openId}/items/${item._id}/status`, { method: "PATCH", body: { isActive: item.isActive === false } }));
   }
@@ -85,11 +90,13 @@ export default function ServiceGroupsPanel() {
             : groups.length === 0 ? <div className="specialty-empty-state"><span><Layers3 size={26} /></span><h3>ابدئي بإنشاء أول مجموعة</h3><p>مثال: خدمات عيادات النساء، خدمات الأسنان.</p></div>
             : <div className="service-groups-grid">{groups.map((group) => {
               const off = group.isActive === false;
+              const hidden = group.showInServices === false;
               return (
               <article key={group._id} className={`service-group-card${off ? " is-off" : ""}`}>
-                <button type="button" className="service-group-open" onClick={() => setOpenId(group._id)}><b>{group.name}</b><small>{group.items.length} خدمة{off ? " · معطّلة" : ""}</small></button>
+                <button type="button" className="service-group-open" onClick={() => setOpenId(group._id)}><b>{group.name}</b><small>{group.items.length} خدمة{off ? " · معطّلة" : ""}{hidden ? " · خارج خدمات المركز" : ""}</small></button>
                 <div className="specialty-row-actions">
                   <button type="button" className={`specialty-action ${off ? "activate" : "pause"}`} disabled={busy} aria-label={off ? `تفعيل ${group.name}` : `تعطيل ${group.name}`} title={off ? "تفعيل المجموعة" : "تعطيل المجموعة"} onClick={() => toggleGroup(group)}><Power size={16} /></button>
+                  <button type="button" className="specialty-action" disabled={busy} aria-label={hidden ? `إظهار ${group.name} في خدمات المركز` : `إخفاء ${group.name} من خدمات المركز`} title={hidden ? "إظهارها في خدمات المركز" : "إخفاؤها من خدمات المركز (تظهر في صفحة العيادة بس)"} onClick={() => toggleServices(group)}>{hidden ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                   <button type="button" className="specialty-action edit" aria-label={`تعديل ${group.name}`} onClick={() => setGroupForm({ id: group._id, name: group.name })}><Pencil size={16} /></button>
                   <button type="button" className="specialty-action delete" aria-label={`حذف ${group.name}`} onClick={() => setConfirm({ type: "group", id: group._id, label: group.name })}><Trash2 size={16} /></button>
                 </div>
@@ -99,7 +106,7 @@ export default function ServiceGroupsPanel() {
         </section>
       ) : (
         <section className="specialty-table-panel">
-          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setLinkForm(null); setNotice(""); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}{open.isActive === false ? " · معطّلة" : ""}</h2></div><div className="specialty-row-actions"><button type="button" className={`secondary-button ${open.isActive === false ? "" : "danger-bg"}`} disabled={busy} onClick={() => toggleGroup(open)}><Power size={16} /> {open.isActive === false ? "تفعيل المجموعة" : "تعطيل المجموعة"}</button><button type="button" className="secondary-button" disabled={busy || open.items.length === 0} onClick={() => { setItemForm(null); setLinkForm({ specialtyId: "" }); setNotice(""); }}><Link2 size={16} /> ربط كل الخدمات بتخصص</button><button className="primary-button specialty-add-button" disabled={busy} onClick={() => { setLinkForm(null); setNotice(""); setItemForm({ name: "", price: "", specialtyId: "" }); }}><Plus size={18} /> إضافة خدمة</button></div></div>
+          <div className="specialty-panel-heading"><div><button type="button" className="secondary-button" onClick={() => { setOpenId(null); setItemForm(null); setLinkForm(null); setNotice(""); setConfirm(null); }}><ArrowRight size={16} /> كل المجموعات</button><h2>{open.name}{open.isActive === false ? " · معطّلة" : ""}{open.showInServices === false ? " · خارج خدمات المركز" : ""}</h2></div><div className="specialty-row-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => toggleServices(open)}>{open.showInServices === false ? <EyeOff size={16} /> : <Eye size={16} />} {open.showInServices === false ? "إظهار في خدمات المركز" : "إخفاء من خدمات المركز"}</button><button type="button" className={`secondary-button ${open.isActive === false ? "" : "danger-bg"}`} disabled={busy} onClick={() => toggleGroup(open)}><Power size={16} /> {open.isActive === false ? "تفعيل المجموعة" : "تعطيل المجموعة"}</button><button type="button" className="secondary-button" disabled={busy || open.items.length === 0} onClick={() => { setItemForm(null); setLinkForm({ specialtyId: "" }); setNotice(""); }}><Link2 size={16} /> ربط كل الخدمات بتخصص</button><button className="primary-button specialty-add-button" disabled={busy} onClick={() => { setLinkForm(null); setNotice(""); setItemForm({ name: "", price: "", specialtyId: "" }); }}><Plus size={18} /> إضافة خدمة</button></div></div>
           {itemForm && (
             <form className="service-group-item-form" onSubmit={saveItem}>
               <label className="field-label">اسم الخدمة <i>*</i><input required value={itemForm.name} onChange={(event) => setItemForm({ ...itemForm, name: event.target.value })} placeholder="مثال: سونار حمل" /></label>

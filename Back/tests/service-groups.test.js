@@ -54,3 +54,21 @@ test('service groups: create group, add/edit/delete items, public page shows the
   assert.equal((await api('delete', `/service-groups/${gid}`, adminToken)).status, 200);
   assert.equal((await api('get', '/service-groups')).status, 401);
 });
+
+test('service groups: a clinic group can be kept out of the center services section', async () => {
+  const g = await api('post', '/service-groups', adminToken, { name: 'عيادات النساء' });
+  const gid = g.body.data._id;
+  assert.equal(g.body.data.showInServices, true);
+  await api('post', `/service-groups/${gid}/items`, adminToken, { name: 'سونار حمل' });
+  const before = await api('get', '/public/clinics/groups-clinic');
+  assert.equal(before.body.data.serviceGroups.find(x => x._id === gid).showInServices, true);
+  const off = await patch(`/service-groups/${gid}/services-section`, { showInServices: false }, adminToken);
+  assert.equal(off.status, 200);
+  assert.equal(off.body.data.showInServices, false);
+  const after = await api('get', '/public/clinics/groups-clinic');
+  assert.equal(after.body.data.serviceGroups.find(x => x._id === gid).showInServices, false);
+  assert.equal((await patch(`/service-groups/${gid}/services-section`, {}, adminToken)).status, 400);
+  assert.equal((await patch(`/service-groups/${gid}/services-section`, { showInServices: 'no' }, adminToken)).status, 400);
+  assert.equal((await patch(`/service-groups/${gid}/services-section`, { showInServices: true }, adminToken)).body.data.showInServices, true);
+  await api('delete', `/service-groups/${gid}`, adminToken);
+});

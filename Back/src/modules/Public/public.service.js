@@ -19,7 +19,7 @@ async function getClinicBySlug(slug) {
 
   const groupDocs = await ServiceGroup.find({ clinicId, isActive: true })
     .sort({ createdAt: 1 })
-    .select('name items._id items.name items.price items.specialtyId items.isActive');
+    .select('name showInServices items._id items.name items.price items.specialtyId items.isActive');
   // A disabled service is hidden from the public page, and an empty group is dropped
   const serviceGroups = groupDocs
     .map((group) => ({
