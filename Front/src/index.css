@@ -5827,8 +5827,8 @@ button:disabled {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* مواعيد العمل أطول من غيرها: تسمح لها بالنزول على سطر تاني بدل ما تتقطع */
-.landing-info-strip small.landing-info-strip__hours {
+/* السطور الطويلة في الشريط (المواعيد والموقع): تسمح لها بالنزول على سطر تاني بدل ما تتقطع */
+.landing-info-strip small.landing-info-strip__wrap {
   overflow: visible;
   line-height: 1.55;
   text-overflow: clip;
