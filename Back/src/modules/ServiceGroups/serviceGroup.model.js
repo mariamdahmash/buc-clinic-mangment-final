@@ -19,6 +19,8 @@ const serviceGroupSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     items: [itemSchema],
     isActive: { type: Boolean, default: true },
+    // مجموعة بتاعة عيادة: خدماتها تظهر في صفحة العيادة بس، ومش بتظهر في «خدمات المركز»
+    showInServices: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
