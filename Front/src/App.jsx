@@ -13,6 +13,7 @@ import ServicesPage from './pages/admin/ServicesPage';
 import SchedulesPage from './pages/admin/SchedulesPage';
 import BookingsPage from './pages/admin/BookingsPage';
 import ClinicSettingsPage from './pages/admin/ClinicSettingsPage';
+import ContractingCompaniesPage from './pages/admin/ContractingCompaniesPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function RoleGuard({ role }) {
@@ -55,6 +56,7 @@ function AppRoutes() {
           <Route path="services" element={<ServicesPage />} />
           <Route path="schedules" element={<SchedulesPage />} />
           <Route path="bookings" element={<BookingsPage />} />
+          <Route path="contracting-companies" element={<ContractingCompaniesPage />} />
           <Route path="settings" element={<ClinicSettingsPage />} />
         </Route>
       </Route>

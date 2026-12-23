@@ -13,6 +13,7 @@ export default function AdminLayout() {
     services: [],
     schedules: [],
     bookings: [],
+    contractingCompanies: [],
   });
   const [clinic, setClinic] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,8 +26,10 @@ export default function AdminLayout() {
     setLoading(true);
     setGlobalError("");
     try {
-      const keys = ["specialties", "doctors", "services", "schedules", "bookings"];
-      const values = await Promise.all(keys.map((k) => request(k === "services" ? "/service-groups" : "/" + k)));
+      const keys = ["specialties", "doctors", "services", "schedules", "bookings", "contractingCompanies"];
+      // مسارات مختلفة عن اسم المفتاح: الخدمات هي مجموعات الخدمات
+      const paths = { services: "/service-groups", contractingCompanies: "/contracting-companies" };
+      const values = await Promise.all(keys.map((k) => request(paths[k] || "/" + k)));
       const nextData = Object.fromEntries(keys.map((k, i) => [k, values[i]]));
       setData((current) => ({
         ...nextData,
