@@ -5,6 +5,7 @@ import { fetchClinicDataBySlug } from '../api/publicApi';
 import Header from '../components/common/Header';
 import HeroSection from '../components/landing/HeroSection';
 import DoctorsSection from '../components/landing/DoctorsSection';
+import ContractingCompaniesSection from '../components/landing/ContractingCompaniesSection';
 import ClinicPricesSection from '../components/landing/ClinicPricesSection';
 import SpecialtiesSection from '../components/landing/SpecialtiesSection';
 import ContactForm from '../components/landing/ContactForm';
@@ -43,7 +44,7 @@ export default function ClinicLandingPage() {
   if (loading) return <main className="landing-state" dir="rtl"><span><HeartPulse size={28} /></span><b>جاري تحميل بيانات العيادة...</b><i /></main>;
   if (error || !data?.clinic) return <main className="landing-state landing-state--error" dir="rtl"><span><HeartPulse size={28} /></span><h1>تعذر تحميل صفحة العيادة</h1><p>{error || 'العيادة غير متاحة حاليًا.'}</p><button onClick={() => window.location.reload()}><RefreshCw size={17} /> إعادة المحاولة</button></main>;
 
-  const { clinic, specialties = [], serviceGroups = [], doctors = [], schedules = [] } = data;
+  const { clinic, specialties = [], serviceGroups = [], doctors = [], contractingCompanies = [], schedules = [] } = data;
   return <div className="landing-page landing-page--reference">
     <Header clinic={clinic} onBook={() => setBookingOpen(true)} />
     <main>
@@ -51,6 +52,7 @@ export default function ClinicLandingPage() {
       <ClinicPricesSection serviceGroups={serviceGroups} clinic={clinic} />
       <SpecialtiesSection specialties={specialties} />
       <DoctorsSection doctors={doctors} />
+      <ContractingCompaniesSection companies={contractingCompanies} />
       <ClinicInfoStrip clinic={clinic} />
       <ContactForm clinic={clinic} specialties={specialties} />
     </main>

@@ -9,6 +9,7 @@ import {
   BriefcaseMedical,
   CalendarClock,
   CalendarCheck,
+  Handshake,
   Settings,
   X,
 } from "lucide-react";
@@ -21,6 +22,7 @@ const clinicLinks = [
   { to: "/clinic-admin/services", label: "الخدمات", key: "services", icon: BriefcaseMedical },
   { to: "/clinic-admin/schedules", label: "جداول العمل", key: "schedules", icon: CalendarClock },
   { to: "/clinic-admin/bookings", label: "الحجوزات", key: "bookings", icon: CalendarCheck },
+  { to: "/clinic-admin/contracting-companies", label: "شركات التعاقد", key: "contractingCompanies", icon: Handshake },
 ];
 
 export default function AdminSidebar({ counts, open = false, onClose }) {
