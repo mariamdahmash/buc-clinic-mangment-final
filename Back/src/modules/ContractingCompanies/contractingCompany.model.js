@@ -2,15 +2,13 @@ const mongoose = require('mongoose');
 
 const contractingCompanySchema = new mongoose.Schema(
   {
-    // الشركة ممكن تتعاقد مع عيادة واحدة أو أكتر:
-    // قائمة العيادات اللي الشركة بتظهر في صفحتها العامة
-    clinicIds: {
-      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Clinic' }],
+    // كل شركة تعاقد بتتضاف لعيادة واحدة بس: النظام ساس، فداشبورد بدر لوحده
+    // وداشبورد الشروق لوحده، والشركة مش بتتشارك بين العيادات (قرارها ٢٣ ديسمبر)
+    clinicId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Clinic',
       required: true,
-      validate: {
-        validator: (value) => Array.isArray(value) && value.length > 0,
-        message: 'الشركة لازم تكون مربوطة بعيادة واحدة على الأقل',
-      },
+      index: true,
     },
     name: { type: String, required: true, trim: true },
     // شعار اختياري: صورة مضغوطة (data URL) أو رابط صورة
@@ -22,8 +20,5 @@ const contractingCompanySchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-
-// البحث في الصفحة العامة بفلتر العيادة على طول
-contractingCompanySchema.index({ clinicIds: 1 });
 
 module.exports = mongoose.model('ContractingCompany', contractingCompanySchema);

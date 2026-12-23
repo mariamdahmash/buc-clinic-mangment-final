@@ -1,14 +1,13 @@
 const ContractingCompany = require('./contractingCompany.model');
 const { fail } = require('../../utils/errors');
 
-const getAll = (clinicId) => ContractingCompany.find({ clinicIds: clinicId }).sort({ createdAt: 1 });
+const getAll = (clinicId) => ContractingCompany.find({ clinicId }).sort({ createdAt: 1 });
 
-// الشركة بتتضاف على عيادة المستخدم الحالية.
-// clinicIds قائمة، فلو العيادة اتحدد إنها مشتركة بين أكتر من عيادة، البيانات جاهزة من غير تغيير سكيما.
-const create = (clinicId, data) => ContractingCompany.create({ ...data, clinicIds: [clinicId] });
+// الشركة بتتضاف على عيادة المستخدم الحالية بس: مفيش مشاركة بين العيادات
+const create = (clinicId, data) => ContractingCompany.create({ ...data, clinicId });
 
 async function findOwned(clinicId, companyId) {
-  const company = await ContractingCompany.findOne({ _id: companyId, clinicIds: clinicId });
+  const company = await ContractingCompany.findOne({ _id: companyId, clinicId });
   if (!company) fail('الشركة غير موجودة', 404);
   return company;
 }
@@ -19,16 +18,10 @@ async function update(clinicId, companyId, data) {
   return company.save();
 }
 
-// شركة مشتركة بين أكتر من عيادة: بنفصلها عن العيادة دي بس، ومش بنمسحها من العيادات التانية
 async function remove(clinicId, companyId) {
-  const company = await findOwned(clinicId, companyId);
-  if (company.clinicIds.length > 1) {
-    company.clinicIds = company.clinicIds.filter((id) => String(id) !== String(clinicId));
-    await company.save();
-    return { deleted: false, detached: true };
-  }
-  await ContractingCompany.deleteOne({ _id: companyId });
-  return { deleted: true, detached: false };
+  await findOwned(clinicId, companyId);
+  await ContractingCompany.deleteOne({ _id: companyId, clinicId });
+  return { deleted: true };
 }
 
 async function setStatus(clinicId, companyId, isActive) {

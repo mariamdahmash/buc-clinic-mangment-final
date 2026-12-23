@@ -16,7 +16,7 @@ async function getClinicBySlug(slug) {
   const ids = specialties.map(s => s._id);
   const doctors = await Doctor.find({ clinicId, isActive: true, specialtyId: { $in: ids } }).select('-email').populate('specialtyId', 'name');
   const services = await Service.find({ clinicId, isActive: true, $or: [{ specialtyId: null }, { specialtyId: { $in: ids } }] });
-  const contractingCompanies = await ContractingCompany.find({ clinicIds: clinicId, isActive: true })
+  const contractingCompanies = await ContractingCompany.find({ clinicId, isActive: true })
     .sort({ createdAt: 1 })
     .select('name logo description');
   const schedules = await Schedule.find({ clinicId, isActive: true, doctorId: { $in: doctors.map(d => d._id) }, date: { $gte: DateTime.now().setZone('Africa/Cairo').toISODate() } }).sort({ date: 1, startTime: 1 });

@@ -92,7 +92,7 @@ export default function ContractingCompaniesPage() {
     const result = await run(() => request(`/contracting-companies/${target.id}`, { method: "DELETE" }));
     if (result) {
       setConfirm(null);
-      setNotice(result.detached ? "تم فصل الشركة عن العيادة، وهي لسه متعاقدة مع عيادة تانية." : "تم حذف الشركة.");
+      setNotice("تم حذف الشركة.");
     }
   }
 

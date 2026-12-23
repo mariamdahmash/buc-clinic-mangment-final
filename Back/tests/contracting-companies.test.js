@@ -40,7 +40,7 @@ test('contracting companies: add, edit, delete, public page, other clinics block
   assert.equal(created.status, 201);
   const id = created.body.data._id;
   assert.equal(created.body.data.isActive, true);
-  assert.deepEqual(created.body.data.clinicIds.map(String), [clinic.id]);
+  assert.equal(String(created.body.data.clinicId), clinic.id);
 
   // الاسم مطلوب، والشعار لازم يكون صورة صالحة
   assert.equal((await api('post', '/contracting-companies', adminToken, { description: 'بدون اسم' })).status, 400);
@@ -88,18 +88,24 @@ test('contracting companies: add, edit, delete, public page, other clinics block
   assert.equal((await api('get', '/contracting-companies', superToken)).status, 403);
 });
 
-test('contracting companies: a company shared by two clinics stays for the other clinic on delete', async () => {
-  const shared = await M.contractingCompanies.create({ name: 'شركة مشتركة', clinicIds: [clinic.id, otherClinic.id] });
-  const both = await api('get', '/public/clinics/partners-clinic');
-  assert.equal(both.body.data.contractingCompanies.some(c => c.name === 'شركة مشتركة'), true);
-  const otherPub = await api('get', '/public/clinics/other-partners');
-  assert.equal(otherPub.body.data.contractingCompanies.some(c => c.name === 'شركة مشتركة'), true);
+test('contracting companies: each clinic has its own companies, nothing is shared', async () => {
+  // نفس الاسم في عيادتين = شركتين مستقلتين، لأن النظام ساس وكل عيادة لوحدها
+  const mine = await api('post', '/contracting-companies', adminToken, { name: 'شركة بنفس الاسم' });
+  const theirs = await api('post', '/contracting-companies', otherToken, { name: 'شركة بنفس الاسم' });
+  assert.equal(mine.status, 201);
+  assert.equal(theirs.status, 201);
+  assert.notEqual(mine.body.data._id, theirs.body.data._id);
+  assert.equal(String(theirs.body.data.clinicId), otherClinic.id);
 
-  const removed = await api('delete', `/contracting-companies/${shared.id}`, adminToken);
-  assert.equal(removed.status, 200);
-  assert.equal(removed.body.data.detached, true);
+  assert.equal((await api('get', '/contracting-companies', adminToken)).body.data.length, 1);
+  assert.equal((await api('get', '/contracting-companies', otherToken)).body.data.length, 1);
+
+  // حذف شركة عيادة مبيأثرش على شركة العيادة التانية
+  const removed = await api('delete', `/contracting-companies/${mine.body.data._id}`, adminToken);
+  assert.equal(removed.body.data.deleted, true);
   assert.equal((await api('get', '/public/clinics/partners-clinic')).body.data.contractingCompanies.length, 0);
-  assert.equal((await api('get', '/public/clinics/other-partners')).body.data.contractingCompanies.length, 1);
-  assert.equal((await M.contractingCompanies.countDocuments({ name: 'شركة مشتركة' })), 1);
-  await M.contractingCompanies.deleteMany({ name: 'شركة مشتركة' });
+  const otherPub = await api('get', '/public/clinics/other-partners');
+  assert.equal(otherPub.body.data.contractingCompanies.length, 1);
+  assert.equal(otherPub.body.data.contractingCompanies[0].name, 'شركة بنفس الاسم');
+  await M.contractingCompanies.deleteMany({ name: 'شركة بنفس الاسم' });
 });
